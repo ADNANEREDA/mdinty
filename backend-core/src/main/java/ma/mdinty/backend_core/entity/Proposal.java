@@ -17,7 +17,7 @@ public class Proposal {
     private String title;
 
     @Column(nullable = false)
-    private String theme; // ECOLOGY, CULTURE, SPORT, MOBILITY
+    private String theme;
 
     @Column(nullable = false)
     private String address;
@@ -41,7 +41,49 @@ public class Proposal {
     private Integer votes = 1;
 
     @Column(nullable = false)
-    private String status = "EN_EXAMEN"; // UNDER_REVIEW, PLANNED, APPROVED
+    private String status = "EN_EXAMEN"; // EN_EXAMEN, PLANIFIEE, APPROUVEE, REJETEE
+
+    @Column(name = "target_holiday_id")
+    private String targetHolidayId;
+
+    @Column(name = "estimated_cost_mad")
+    private Double estimatedCostMad;
+
+    @Column(name = "target_audience")
+    private String targetAudience;
+
+    @Column(name = "estimated_participants")
+    private Integer estimatedParticipants;
+
+    @Column(name = "logistics_needs_json", length = 1000)
+    private String logisticsNeedsJson;
+
+    @Column(name = "manual_routing_queue")
+    private String manualRoutingQueue; // ELIGIBLE, NEEDS_REVIEW, SPAM
+
+    @Column(name = "manual_score")
+    private Double manualScore;
+
+    @Column(name = "human_override", nullable = false, columnDefinition = "boolean not null default false")
+    private Boolean humanOverride = false;
+
+    @Column(name = "human_override_reason", length = 1000)
+    private String humanOverrideReason;
+
+    @Column(name = "reviewed_by")
+    private String reviewedBy;
+
+    @Column(name = "reviewed_at")
+    private LocalDateTime reviewedAt;
+
+    @Column(name = "last_ai_score")
+    private Double lastAiScore;
+
+    @Column(name = "last_compliance_status")
+    private String lastComplianceStatus;
+
+    @Column(name = "last_ai_model_version")
+    private String lastAiModelVersion;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "proposal_voters", joinColumns = @JoinColumn(name = "proposal_id"))
@@ -86,6 +128,48 @@ public class Proposal {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getTargetHolidayId() { return targetHolidayId; }
+    public void setTargetHolidayId(String targetHolidayId) { this.targetHolidayId = targetHolidayId; }
+
+    public Double getEstimatedCostMad() { return estimatedCostMad; }
+    public void setEstimatedCostMad(Double estimatedCostMad) { this.estimatedCostMad = estimatedCostMad; }
+
+    public String getTargetAudience() { return targetAudience; }
+    public void setTargetAudience(String targetAudience) { this.targetAudience = targetAudience; }
+
+    public Integer getEstimatedParticipants() { return estimatedParticipants; }
+    public void setEstimatedParticipants(Integer estimatedParticipants) { this.estimatedParticipants = estimatedParticipants; }
+
+    public String getLogisticsNeedsJson() { return logisticsNeedsJson; }
+    public void setLogisticsNeedsJson(String logisticsNeedsJson) { this.logisticsNeedsJson = logisticsNeedsJson; }
+
+    public String getManualRoutingQueue() { return manualRoutingQueue; }
+    public void setManualRoutingQueue(String manualRoutingQueue) { this.manualRoutingQueue = manualRoutingQueue; }
+
+    public Double getManualScore() { return manualScore; }
+    public void setManualScore(Double manualScore) { this.manualScore = manualScore; }
+
+    public Boolean getHumanOverride() { return humanOverride; }
+    public void setHumanOverride(Boolean humanOverride) { this.humanOverride = humanOverride; }
+
+    public String getHumanOverrideReason() { return humanOverrideReason; }
+    public void setHumanOverrideReason(String humanOverrideReason) { this.humanOverrideReason = humanOverrideReason; }
+
+    public String getReviewedBy() { return reviewedBy; }
+    public void setReviewedBy(String reviewedBy) { this.reviewedBy = reviewedBy; }
+
+    public LocalDateTime getReviewedAt() { return reviewedAt; }
+    public void setReviewedAt(LocalDateTime reviewedAt) { this.reviewedAt = reviewedAt; }
+
+    public Double getLastAiScore() { return lastAiScore; }
+    public void setLastAiScore(Double lastAiScore) { this.lastAiScore = lastAiScore; }
+
+    public String getLastComplianceStatus() { return lastComplianceStatus; }
+    public void setLastComplianceStatus(String lastComplianceStatus) { this.lastComplianceStatus = lastComplianceStatus; }
+
+    public String getLastAiModelVersion() { return lastAiModelVersion; }
+    public void setLastAiModelVersion(String lastAiModelVersion) { this.lastAiModelVersion = lastAiModelVersion; }
 
     public Set<Long> getVoterIds() { return voterIds; }
     public void setVoterIds(Set<Long> voterIds) { this.voterIds = voterIds; }

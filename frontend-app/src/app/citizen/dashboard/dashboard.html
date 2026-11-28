@@ -10,7 +10,7 @@
       </div>
       <span class="hidden xl:inline-block h-5 w-px bg-slate-200"></span>
       <span class="hidden xl:inline-block text-xs italic text-slate-500">
-        «  Fès testahl ma7sen,  Mdintena bin ydina. »
+        « Fès testahl ma7sen, Mdintena bin ydina. »
       </span>
     </div>
 
@@ -18,17 +18,17 @@
       <button type="button" (click)="switchTab('MAP'); activeFilter.set('ALL')"
               [class]="activeTab() === 'MAP' ? 'bg-sky-50 text-brand font-semibold' : 'text-slate-600 hover:bg-slate-50'"
               class="transition-all flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
-        <span></span> Vue Carte
+        <span>🗺️</span> Vue Carte
       </button>
       <button type="button" (click)="switchTab('MY_REPORTS'); activeFilter.set('ALL')"
               [class]="activeTab() === 'MY_REPORTS' ? 'bg-sky-50 text-brand font-semibold' : 'text-slate-600 hover:bg-slate-50'"
               class="transition-all flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
-        <span></span> Mes Signalements
+        <span>📋</span> Mes Signalements
       </button>
       <button type="button" (click)="switchTab('PROPOSALS')"
               [class]="activeTab() === 'PROPOSALS' ? 'bg-sky-50 text-brand font-semibold' : 'text-slate-600 hover:bg-slate-50'"
               class="transition-all flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap">
-        <span></span> Propositions
+        <span>💡</span> Propositions
       </button>
     </nav>
 
@@ -49,11 +49,9 @@
   <div class="h-[3px] w-full bg-[repeating-linear-gradient(90deg,#0c4a6e_0px,#0c4a6e_24px,#d97706_24px,#d97706_48px,#15803d_48px,#15803d_72px)] opacity-85"></div>
 </header>
 
-
 @if (activeTab() === 'MAP') {
   <div class="flex flex-col lg:flex-row h-[calc(100vh-4.25rem)] overflow-hidden bg-surface font-sans">
 
-   
     <aside class="w-full lg:w-[410px] h-full overflow-y-auto p-5 bg-surface border-r border-slate-200/80">
       <div class="mb-4">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-success text-[10px] font-bold uppercase tracking-wider">
@@ -63,52 +61,49 @@
       </div>
 
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
-      
-<div>
-  <div class="flex items-center justify-between mb-1.5">
-    <label class="block text-xs font-semibold text-brand">Photo</label>
-    @if (previewUrl()) {
-      <button
-        type="button"
-        (click)="clearPhoto()"
-        class="text-[11px] font-semibold text-red-600 hover:underline"
-      >
-        ✕ Supprimer
-      </button>
-    }
-  </div>
 
-  
-  <label class="relative flex flex-col items-center justify-center h-28 rounded-xl border-2 border-dashed border-slate-200 hover:border-brand/40 bg-slate-50/50 cursor-pointer overflow-hidden transition-all">
-    @if (previewUrl()) {
-      <img [src]="previewUrl()" alt="Aperçu" class="w-full h-full object-cover" />
-    } @else {
-      <span class="text-xs font-semibold text-brand"> Importer une photo</span>
-      <span class="text-[10px] text-slate-400 mt-0.5">JPG, PNG · Max 10 Mo</span>
-    }
-    <input type="file" accept="image/*" (change)="onFileSelected($event)" class="hidden" />
-  </label>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-semibold text-brand">Photo</label>
+            @if (previewUrl()) {
+              <button
+                type="button"
+                (click)="clearPhoto()"
+                class="text-[11px] font-semibold text-red-600 hover:underline"
+              >
+                ✕ Supprimer
+              </button>
+            }
+          </div>
 
-  
-  <input
-    #cameraInput
-    type="file"
-    accept="image/*"
-    capture="environment"
-    (change)="onFileSelected($event)"
-    class="hidden"
-  />
-  <button
-    type="button"
-    (click)="cameraInput.click()"
-    class="mt-2 w-full py-2 px-3 rounded-xl border border-slate-200 hover:border-brand/40 bg-white hover:bg-slate-50 text-xs font-semibold text-brand transition-all flex items-center justify-center gap-1.5"
-  >
-    <span>📷</span>
-    <span>Prendre une photo (Caméra)</span>
-  </button>
-</div>
+          <label class="relative flex flex-col items-center justify-center h-28 rounded-xl border-2 border-dashed border-slate-200 hover:border-brand/40 bg-slate-50/50 cursor-pointer overflow-hidden transition-all">
+            @if (previewUrl()) {
+              <img [src]="previewUrl()" alt="Aperçu" class="w-full h-full object-cover" />
+            } @else {
+              <span class="text-xs font-semibold text-brand">Importer une photo</span>
+              <span class="text-[10px] text-slate-400 mt-0.5">JPG, PNG · Max 10 Mo</span>
+            }
+            <input type="file" accept="image/*" (change)="onFileSelected($event)" class="hidden" />
+          </label>
 
-       
+          <input
+            #cameraInput
+            type="file"
+            accept="image/*"
+            capture="environment"
+            (change)="onFileSelected($event)"
+            class="hidden"
+          />
+          <button
+            type="button"
+            (click)="cameraInput.click()"
+            class="mt-2 w-full py-2 px-3 rounded-xl border border-slate-200 hover:border-brand/40 bg-white hover:bg-slate-50 text-xs font-semibold text-brand transition-all flex items-center justify-center gap-1.5"
+          >
+            <span>📷</span>
+            <span>Prendre une photo (Caméra)</span>
+          </button>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold text-brand mb-1.5">Catégorie</label>
           <div class="grid grid-cols-2 gap-2">
@@ -122,7 +117,6 @@
           </div>
         </div>
 
-       
         <div>
           <div class="flex justify-between items-center mb-1">
             <label class="text-xs font-semibold text-brand">Localisation</label>
@@ -133,7 +127,6 @@
                  placeholder="Cliquez sur la carte à droite..." />
         </div>
 
-        
         <div>
           <label class="block text-xs font-semibold text-brand mb-1">Description</label>
           <textarea rows="2" [(ngModel)]="description"
@@ -147,18 +140,14 @@
         </button>
       </div>
 
-      
-
     </aside>
 
-    
     <section class="relative flex-1 h-full bg-[#e5e9ec]">
-    <div
-  id="maplibre-container"
-  class="w-full h-[50vh] min-h-[420px] lg:h-[calc(100vh-5rem)] rounded-2xl overflow-hidden"
-></div>
+      <div
+        id="maplibre-container"
+        class="w-full h-[50vh] min-h-[420px] lg:h-[calc(100vh-5rem)] rounded-2xl overflow-hidden"
+      ></div>
 
-      
       <div class="absolute top-4 left-4 z-10 bg-white/95 backdrop-blur rounded-xl px-3.5 py-2 shadow-sm border border-slate-100 flex items-center gap-4 text-[11px] font-medium text-slate-600">
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> En attente</span>
         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> En cours</span>
@@ -171,7 +160,6 @@
     </section>
   </div>
 }
-
 
 @if (activeTab() === 'MY_REPORTS') {
   <div class="min-h-[calc(100vh-4.25rem)] bg-surface py-8 px-6 font-sans">
@@ -187,7 +175,7 @@
         </div>
       </div>
 
-     @if (displayedIncidents().length > 0) {
+      @if (displayedIncidents().length > 0) {
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           @for (item of displayedIncidents(); track item.id) {
             <div
@@ -222,7 +210,6 @@
         </div>
       } @else {
         <div class="bg-white rounded-2xl border border-dashed border-slate-200 p-10 text-center space-y-2 shadow-sm">
-          
           <p class="text-sm font-bold text-brand">{{ getEmptyIncidentsMessage().title }}</p>
           <p class="text-xs text-slate-500">{{ getEmptyIncidentsMessage().subtitle }}</p>
           @if (activeFilter() !== 'ALL' || searchQuery().trim()) {
@@ -247,76 +234,76 @@
 
     </div>
   </div>
-   @if (selectedReport(); as item) {
-  <div
-    (click)="closeReportDetails()"
-    class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 font-sans"
-  >
+
+  @if (selectedReport(); as item) {
     <div
-      (click)="$event.stopPropagation()"
-      class="w-full max-w-lg max-h-[90vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+      (click)="closeReportDetails()"
+      class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 font-sans"
     >
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-2">
-          <span class="px-3 py-1 rounded-full bg-sky-50 text-brand text-xs font-bold uppercase">
-            {{ item.status }}
-          </span>
-          <span class="text-xs text-slate-400">{{ item.dateLabel }}</span>
-        </div>
-        <button
-          type="button"
-          (click)="closeReportDetails()"
-          class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
-        >
-          ✕ Fermer
-        </button>
-      </div>
-
-      <div class="p-6 space-y-4 overflow-y-auto">
-        @if (item.photoUrl) {
-          <div class="h-52 w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/70">
-            <img [src]="item.photoUrl" [alt]="item.title" class="w-full h-full object-cover" />
+      <div
+        (click)="$event.stopPropagation()"
+        class="w-full max-w-lg max-h-[90vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+      >
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-sky-50 text-brand text-xs font-bold uppercase">
+              {{ item.status }}
+            </span>
+            <span class="text-xs text-slate-400">{{ item.dateLabel }}</span>
           </div>
-        }
-
-        <div>
-          <h2 class="font-heading text-lg font-bold text-brand">{{ item.title }}</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">{{ item.description }}</p>
+          <button
+            type="button"
+            (click)="closeReportDetails()"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+          >
+            ✕ Fermer
+          </button>
         </div>
 
-        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-1.5 text-xs">
-          <div class="font-semibold text-brand">📍 {{ item.address }}</div>
-          @if (item.latitude && item.longitude) {
-            <div class="font-mono text-[11px] text-slate-500">
-              GPS : {{ item.latitude }}, {{ item.longitude }}
+        <div class="p-6 space-y-4 overflow-y-auto">
+          @if (item.photoUrl) {
+            <div class="h-52 w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/70">
+              <img [src]="item.photoUrl" [alt]="item.title" class="w-full h-full object-cover" />
             </div>
           }
-          <div class="text-slate-600">
-            Soutiens citoyens : <strong class="text-brand">▲ {{ item.upvotes ?? 0 }}</strong>
+
+          <div>
+            <h2 class="font-heading text-lg font-bold text-brand">{{ item.title }}</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">{{ item.description }}</p>
           </div>
-          @if (item.assignedTeamLabel) {
-            <div class="text-sky-800 font-semibold">
-              👷 Équipe affectée : {{ item.assignedTeamLabel }}
+
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-1.5 text-xs">
+            <div class="font-semibold text-brand">📍 {{ item.address }}</div>
+            @if (item.latitude && item.longitude) {
+              <div class="font-mono text-[11px] text-slate-500">
+                GPS : {{ item.latitude }}, {{ item.longitude }}
+              </div>
+            }
+            <div class="text-slate-600">
+              Soutiens citoyens : <strong class="text-brand">▲ {{ item.upvotes ?? 0 }}</strong>
             </div>
-          }
-          @if (item.resolutionNote) {
-            <div class="pt-2 mt-2 border-t border-slate-200/80">
-              <div class="font-bold text-emerald-700 mb-1">Rapport de résolution :</div>
-              <p class="text-slate-700">{{ item.resolutionNote }}</p>
-            </div>
-          }
-          @if (item.resolutionPhotoUrl) {
-            <div class="h-36 w-full rounded-xl overflow-hidden border border-slate-200 mt-2">
-              <img [src]="item.resolutionPhotoUrl" alt="Preuve de résolution" class="w-full h-full object-cover" />
-            </div>
-          }
+            @if (item.assignedTeamLabel) {
+              <div class="text-sky-800 font-semibold">
+                👷 Équipe affectée : {{ item.assignedTeamLabel }}
+              </div>
+            }
+            @if (item.resolutionNote) {
+              <div class="pt-2 mt-2 border-t border-slate-200/80">
+                <div class="font-bold text-emerald-700 mb-1">Rapport de résolution :</div>
+                <p class="text-slate-700">{{ item.resolutionNote }}</p>
+              </div>
+            }
+            @if (item.resolutionPhotoUrl) {
+              <div class="h-36 w-full rounded-xl overflow-hidden border border-slate-200 mt-2">
+                <img [src]="item.resolutionPhotoUrl" alt="Preuve de résolution" class="w-full h-full object-cover" />
+              </div>
+            }
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  }
 }
-}
-
 
 @if (activeTab() === 'PROPOSALS') {
   <div class="min-h-[calc(100vh-4.25rem)] bg-surface py-8 px-6 font-sans">
@@ -336,11 +323,11 @@
 
           <div>
             <label class="block text-xs font-semibold text-brand mb-1.5">Thème</label>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-2 gap-1.5">
               @for (t of proposalThemes; track t.id) {
                 <button type="button" (click)="proposalTheme.set(t.id)"
-                        [class]="proposalTheme() === t.id ? 'bg-brand text-white border-brand' : 'bg-white text-slate-600 border-slate-200'"
-                        class="py-1.5 px-3 rounded-xl border text-xs font-medium text-left transition-all">
+                        [class]="proposalTheme() === t.id ? 'bg-brand text-white border-brand' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'"
+                        class="py-1.5 px-2.5 rounded-xl border text-[11px] font-medium text-left truncate transition-all">
                   {{ t.label }}
                 </button>
               }
@@ -350,12 +337,77 @@
           <!-- Sélection du lieu via Carte -->
           <div>
             <div class="flex justify-between items-center mb-1">
-              <label class="text-xs font-semibold text-brand">Lieu / Quartier (cliquez sur la carte)</label>
+              <label class="text-xs font-semibold text-brand">Lieu / Position (cliquez sur la carte)</label>
               <span class="text-[10px] font-mono text-slate-400">{{ proposalLat() }}, {{ proposalLng() }}</span>
             </div>
             <div id="proposal-map-container" class="w-full h-36 rounded-xl overflow-hidden border border-slate-200 mb-2"></div>
             <input type="text" [(ngModel)]="proposalAddress" readonly
                    class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600" />
+          </div>
+
+          <!-- Quartier & Budget -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-brand mb-1">Quartier</label>
+              <select [(ngModel)]="proposalDistrict"
+                      class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:border-brand focus:outline-none">
+                @for (d of districts; track d) {
+                  <option [value]="d">{{ d }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-brand mb-1">Budget (MAD) <span class="text-slate-400 font-normal">(optionnel)</span></label>
+              <input type="number" min="0" [(ngModel)]="proposalEstimatedCost"
+                     class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:border-brand focus:outline-none"
+                     placeholder="Ex: 15000" />
+            </div>
+          </div>
+
+          <!-- Public cible, Effectif & Fête visée -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-brand mb-1">Public cible</label>
+              <select [(ngModel)]="proposalTargetAudience"
+                      class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:border-brand focus:outline-none">
+                @for (aud of audiences; track aud) {
+                  <option [value]="aud">{{ aud }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-brand mb-1">Effectif estimé</label>
+              <input type="number" min="1" [(ngModel)]="proposalEstimatedParticipants"
+                     class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:border-brand focus:outline-none"
+                     placeholder="Ex: 120" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-brand mb-1">Fête visée</label>
+              <select [(ngModel)]="proposalTargetHoliday"
+                      class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:border-brand focus:outline-none">
+                <option value="">Auto-détection</option>
+                <option value="fete-du-trone">Fête du Trône</option>
+                <option value="marche-verte">Marche Verte</option>
+                <option value="fete-independance">Fête de l'Indépendance</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Besoins logistiques -->
+          <div>
+            <label class="block text-xs font-semibold text-brand mb-1.5">Besoins logistiques</label>
+            <div class="flex flex-wrap gap-1.5">
+              @for (opt of logisticsOptions; track opt.id) {
+                <button type="button" (click)="toggleLogisticsNeed(opt.id)"
+                        [class]="proposalLogisticsNeeds().includes(opt.id) ? 'bg-brand text-white border-brand' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300'"
+                        class="px-2.5 py-1 rounded-xl border text-[11px] font-medium transition-all">
+                  {{ opt.label }}
+                </button>
+              }
+            </div>
           </div>
 
           <div>
@@ -373,25 +425,41 @@
         </div>
       </div>
 
-      
+      <!-- Liste des propositions (7 colonnes) -->
       <div class="lg:col-span-7 space-y-4">
         @for (prop of proposals(); track prop.id) {
           <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-start justify-between gap-4">
             <div class="space-y-1.5">
-              <div class="flex items-center gap-2 text-[11px]">
+              <div class="flex flex-wrap items-center gap-2 text-[11px]">
                 <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-accent font-semibold">{{ getThemeLabel(prop.theme) }}</span>
+                <span class="px-2.5 py-0.5 rounded-full font-semibold"
+                      [class]="getDecisionBadgeClass(prop.status)">
+                  {{ getDecisionBadgeLabel(prop.status) }}
+                </span>
                 <span class="text-slate-400">📍 {{ prop.address }}</span>
               </div>
               <h3 class="font-heading font-bold text-base text-brand">{{ prop.title }}</h3>
               <p class="text-xs text-slate-600 leading-relaxed">{{ prop.description }}</p>
+              @if (prop.targetAudience || (prop.logisticsNeeds && prop.logisticsNeeds.length > 0)) {
+                <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] text-slate-500">
+                  @if (prop.targetAudience) {
+                    <span>🎯 Public : <strong class="text-slate-700">{{ prop.targetAudience }}</strong></span>
+                  }
+                  @if (prop.logisticsNeeds && prop.logisticsNeeds.length > 0) {
+                    <span>· 🛠️ {{ prop.logisticsNeeds.join(', ') }}</span>
+                  }
+                </div>
+              }
               <p class="text-[11px] text-slate-400 pt-1">Par <strong>{{ prop.authorName }}</strong> · {{ prop.dateLabel }}</p>
             </div>
 
-            <button (click)="toggleProposalVote(prop)"
-                    [class]="prop.votedByMe ? 'bg-brand text-white border-brand' : 'bg-slate-50 text-brand border-slate-200 hover:bg-sky-50'"
-                    class="px-3.5 py-2 rounded-xl border flex flex-col items-center shrink-0 transition-all">
-              <span class="text-xs">▲</span>
-              <span class="font-heading font-bold text-sm">{{ prop.votes }}</span>
+            <button type="button"
+                    (click)="toggleProposalVote(prop)"
+                    [attr.aria-pressed]="prop.votedByMe"
+                    [class]="prop.votedByMe ? 'bg-rose-50 text-rose-600 border-rose-200 shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-rose-50/60 hover:text-rose-600'"
+                    class="px-3.5 py-2 rounded-xl border flex flex-col items-center shrink-0 transition-all cursor-pointer">
+              <span class="text-sm leading-none">{{ prop.votedByMe ? '♥' : '♡' }}</span>
+              <span class="font-heading font-bold text-sm mt-0.5">{{ prop.votes }}</span>
             </button>
           </div>
         }
@@ -399,6 +467,4 @@
 
     </div>
   </div>
-
- 
 }

@@ -8,6 +8,8 @@ export type IncidentStatus = 'EN_ATTENTE' | 'EN_COURS' | 'RESOLU';
 
 export type ProposalStatus = 'EN_EXAMEN' | 'PLANIFIEE' | 'APPROUVEE';
 
+export type ProposalRoutingQueue = 'ELIGIBLE' | 'NEEDS_REVIEW' | 'SPAM';
+
 export type IncidentSortKey = 'URGENCY' | 'RECENT' | 'VOTES';
 
 export type TeamKey =
@@ -67,11 +69,44 @@ export interface ServiceIncident {
   assignedTeam?: TeamKey | string | null;
   assignedTeamLabel?: string | null;
 }
+
+export interface ProposalCriteriaScores {
+  socialImpact: number;
+  relevance: number;
+  feasibility: number;
+  budget: number;
+  citizenSupport: number;
+}
+
+export interface SimilarProposalRef {
+  id: number;
+  title: string;
+  similarityScore: number;
+  distanceMeters?: number | null;
+}
+
+export interface ProposalEvidenceDoc {
+  documentId: string;
+  title: string;
+  date?: string | null;
+  excerpt: string;
+  isVerified: boolean;
+  similarity: number;
+}
+
+export interface OverrideProposalPayload {
+  routingQueue?: ProposalRoutingQueue;
+  manualScore?: number | null;
+  reason: string;
+  reviewedBy?: string;
+}
+
 export interface ServiceProposal {
   id: number;
   title: string;
   theme: string;
   address: string;
+  district?: string | null;
   latitude: number;
   longitude: number;
   description: string;
@@ -80,7 +115,38 @@ export interface ServiceProposal {
   status?: ProposalStatus | string;
   createdAt?: string;
   dateLabel?: string;
-  // Réservé pour l'intégration future du Ranking IA
+  targetHolidayId?: string | null;
+  estimatedCostMad?: number | null;
+  targetAudience?: string | null;
+  estimatedParticipants?: number | null;
+  logisticsNeeds?: string[] | null;
+
+  // Routage & évaluation RAG / Multi-critères (Chef de Service)
+  rank?: number | null;
+  ragScore?: number | null;
+  manualScore?: number | null;
+  humanOverride?: boolean;
+  humanOverrideReason?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  routingQueue?: ProposalRoutingQueue | string | null;
+  eligibilityStatus?: string | null;
+  spamReason?: string | null;
+  detectedLanguage?: string | null;
+  matchedHolidayId?: string | null;
+  matchedHolidayName?: string | null;
+  complianceStatus?: string | null;
+  ragReason?: string | null;
+  extractedData?: Record<string, unknown> | null;
+  scores?: ProposalCriteriaScores | null;
+  similarProposals?: SimilarProposalRef[] | null;
+  strengths?: string[] | null;
+  risks?: string[] | null;
+  missingInformation?: string[] | null;
+  evidence?: ProposalEvidenceDoc[] | null;
+  modelVersion?: string | null;
+
+  // Compatibilité Ranking IA
   aiScore?: number;
   aiRank?: number;
 }
@@ -212,6 +278,15 @@ export function getThemeFrenchLabel(theme?: string): string {
       return '⚽ Sport';
     case 'MOBILITY':
       return '🚲 Mobilité';
+    case 'SOLIDARITE':
+    case 'SOLIDARITY':
+      return '🤝 Solidarité';
+    case 'YOUTH_EDUCATION':
+      return '🎓 Jeunesse & Éducation';
+    case 'PATRIMOINE_TOURISME':
+      return '🕌 Patrimoine & Tourisme';
+    case 'SANTE_BIENETRE':
+      return '🩺 Santé & Bien-être';
     default:
       return theme || 'Proposition';
   }

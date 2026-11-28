@@ -15,11 +15,25 @@ import { ProposalService, CreateProposalPayload } from './proposal.service';
 
 export type IncidentCategory = 'ROAD_DAMAGE' | 'WASTE' | 'STREETLIGHT' | 'WATER_LEAK';
 
-export type ProposalTheme = 'CULTURE' | 'SPORT' | 'ECOLOGY' | 'MOBILITY';
+export type ProposalTheme =
+  | 'CULTURE'
+  | 'SPORT'
+  | 'ECOLOGY'
+  | 'MOBILITY'
+  | 'SOLIDARITE'
+  | 'YOUTH_EDUCATION'
+  | 'PATRIMOINE_TOURISME'
+  | 'SANTE_BIENETRE';
 
 export type IncidentStatus = 'EN_ATTENTE' | 'EN_COURS' | 'RESOLU';
 
-export type ProposalStatus = 'EN_EXAMEN' | 'PLANIFIEE' | 'APPROUVEE';
+export type ProposalStatus =
+  | 'EN_EXAMEN'
+  | 'PLANIFIEE'
+  | 'APPROUVEE'
+  | 'ANNULEE'
+  | 'REJETEE'
+  | string;
 
 export interface Incident {
   id: number;
@@ -38,6 +52,9 @@ export interface Incident {
   isMine?: boolean;
   userId?: string | number;
   voterIds?: number[];
+  assignedTeamLabel?: string;
+  resolutionNote?: string;
+  resolutionPhotoUrl?: string;
 }
 
 export interface CitizenProposal {
@@ -45,6 +62,7 @@ export interface CitizenProposal {
   title: string;
   theme: ProposalTheme;
   address: string;
+  district?: string | null;
   latitude: number;
   longitude: number;
   description: string;
@@ -56,6 +74,11 @@ export interface CitizenProposal {
   dateLabel: string;
   createdAt?: string;
   voterIds?: number[];
+  targetHolidayId?: string | null;
+  estimatedCostMad?: number | null;
+  targetAudience?: string | null;
+  estimatedParticipants?: number | null;
+  logisticsNeeds?: string[];
 }
 
 @Component({
@@ -73,9 +96,10 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   private proposalVotingIds = new Set<number>();
 
   private onWindowResize = (): void => {
-  if (this.map) this.map.resize();
-  if (this.proposalMap) this.proposalMap.resize();
-};
+    if (this.map) this.map.resize();
+    if (this.proposalMap) this.proposalMap.resize();
+  };
+
   currentUser = signal<{ id?: number; nom?: string; prenom?: string; email?: string }>({
     prenom: 'Citoyen',
     nom: 'Fès'
@@ -103,7 +127,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     { id: 'WATER_LEAK', label: "Fuite d'eau", icon: '💧' }
   ];
 
- // Liste des Signalements (chargée dynamiquement depuis l'API)
+  // Liste des Signalements (chargée dynamiquement depuis l'API)
   incidents = signal<Incident[]>([]);
 
   selectedIncident = signal<Incident | null>(null);
@@ -132,22 +156,59 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     };
   });
 
-  // Formulaire Propositions (lié à l'utilisateur & carte)
+  // Formulaire Propositions (lié à l'utilisateur, carte & indicateurs enrichis Palier 4)
   proposalTitle = signal('');
   proposalTheme = signal<ProposalTheme>('ECOLOGY');
   proposalAddress = signal('Ville Nouvelle, Fès');
+  proposalDistrict = signal<string>('Ville Nouvelle');
   proposalLat = signal<number>(34.0355);
   proposalLng = signal<number>(-5.0020);
+  proposalTargetHoliday = signal<string>('');
+  proposalEstimatedCost = signal<number | null>(null);
+  proposalTargetAudience = signal<string>('Tous publics');
+  proposalEstimatedParticipants = signal<number | null>(null);
+  proposalLogisticsNeeds = signal<string[]>([]);
   proposalDescription = signal('');
 
-  proposalThemes: { id: ProposalTheme; label: string }[] = [
-    { id: 'ECOLOGY', label: '🌿 Écologie' },
-    { id: 'CULTURE', label: '🏛️ Culture' },
-    { id: 'SPORT', label: '⚽ Sport' },
-    { id: 'MOBILITY', label: '🚲 Mobilité' }
+  districts: string[] = [
+    'Ville Nouvelle',
+    'Médina de Fès',
+    'Agdal',
+    'Saïss',
+    'Ben Souda',
+    'Route d’Imouzzer',
+    'Jnan Sbil / Atlas',
+    'Zouagha'
   ];
 
- // Liste des Propositions (chargée dynamiquement depuis l'API)
+  audiences: string[] = [
+    'Tous publics',
+    'Jeunesse & Étudiants',
+    'Familles & Enfants',
+    'Personnes âgées / PMR',
+    'Associations & Commerçants'
+  ];
+
+  logisticsOptions: { id: string; label: string }[] = [
+    { id: 'SONORISATION', label: 'Sonorisation' },
+    { id: 'ECLAIRAGE', label: 'Éclairage public' },
+    { id: 'SCENE_TENTES', label: 'Scène / Tentes' },
+    { id: 'SECURITE_SECOURISME', label: 'Sécurité / Secourisme' },
+    { id: 'PROPRETE_EAU', label: 'Propreté / Point d’eau' }
+  ];
+
+  proposalThemes: { id: ProposalTheme; label: string }[] = [
+    { id: 'CULTURE', label: '🏛️ Culture' },
+    { id: 'SPORT', label: '⚽ Sport' },
+    { id: 'ECOLOGY', label: '🌿 Écologie' },
+    { id: 'MOBILITY', label: '🚲 Mobilité' },
+    { id: 'SOLIDARITE', label: '🤝 Solidarité' },
+    { id: 'YOUTH_EDUCATION', label: '🎓 Jeunesse & Éducation' },
+    { id: 'PATRIMOINE_TOURISME', label: '🕌 Patrimoine & Tourisme' },
+    { id: 'SANTE_BIENETRE', label: '🩺 Santé & Bien-être' }
+  ];
+
+  // Liste des Propositions (chargée dynamiquement depuis l'API)
   proposals = signal<CitizenProposal[]>([]);
 
   // Instances MapLibre
@@ -183,12 +244,12 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     setTimeout(() => this.initMainMap(), 250);
   }
 
- ngOnDestroy(): void {
-  if (typeof window !== 'undefined') {
-    window.removeEventListener('resize', this.onWindowResize);
+  ngOnDestroy(): void {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', this.onWindowResize);
+    }
+    this.destroyMaps();
   }
-  this.destroyMaps();
-}
 
   private destroyMaps(): void {
     this.clearIncidentMarkers();
@@ -276,21 +337,21 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFileSelected(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  if (input.files?.[0]) {
-    const file = input.files[0];
-    this.selectedFile = file;
-    const reader = new FileReader();
-    reader.onload = () => this.previewUrl.set(reader.result as string);
-    reader.readAsDataURL(file);
-    input.value = '';
+    const input = event.target as HTMLInputElement;
+    if (input.files?.[0]) {
+      const file = input.files[0];
+      this.selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = () => this.previewUrl.set(reader.result as string);
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
   }
-}
 
-clearPhoto(): void {
-  this.selectedFile = null;
-  this.previewUrl.set(null);
-}
+  clearPhoto(): void {
+    this.selectedFile = null;
+    this.previewUrl.set(null);
+  }
 
   // Création Signalement (API Spring Boot + MinIO)
   submitReport(): void {
@@ -381,22 +442,40 @@ clearPhoto(): void {
     });
   }
 
+  toggleLogisticsNeed(needId: string): void {
+    const current = this.proposalLogisticsNeeds();
+    if (current.includes(needId)) {
+      this.proposalLogisticsNeeds.set(current.filter(x => x !== needId));
+    } else {
+      this.proposalLogisticsNeeds.set([...current, needId]);
+    }
+  }
+
   // Création Proposition (API Spring Boot + PostgreSQL)
   submitProposal(): void {
     if (!this.proposalTitle().trim() || !this.proposalDescription().trim()) return;
 
     const user = this.currentUser();
     const fullName = `${user.prenom || 'Citoyen'} ${user.nom?.[0] || 'F'}.`;
+    const fullAddress = this.proposalDistrict()
+      ? `${this.proposalAddress().trim()} (${this.proposalDistrict()})`
+      : this.proposalAddress().trim();
 
     const payload: CreateProposalPayload = {
       title: this.proposalTitle().trim(),
       theme: this.proposalTheme(),
-      address: this.proposalAddress(),
+      address: fullAddress,
+      district: this.proposalDistrict() || null,
       latitude: this.proposalLat(),
       longitude: this.proposalLng(),
       description: this.proposalDescription().trim(),
       authorName: fullName,
-      userId: user.id
+      userId: user.id,
+      targetHolidayId: this.proposalTargetHoliday() || null,
+      estimatedCostMad: this.proposalEstimatedCost(),
+      targetAudience: this.proposalTargetAudience() || null,
+      estimatedParticipants: this.proposalEstimatedParticipants(),
+      logisticsNeeds: this.proposalLogisticsNeeds()
     };
 
     this.proposalService.createProposal(payload).subscribe({
@@ -412,6 +491,10 @@ clearPhoto(): void {
         this.proposals.update(list => [newProposal, ...list]);
         this.proposalTitle.set('');
         this.proposalDescription.set('');
+        this.proposalTargetHoliday.set('');
+        this.proposalEstimatedCost.set(null);
+        this.proposalEstimatedParticipants.set(null);
+        this.proposalLogisticsNeeds.set([]);
       },
       error: (err) => {
         console.error('Erreur lors de la création de la proposition :', err);
@@ -446,7 +529,7 @@ clearPhoto(): void {
     });
   }
 
-  getThemeLabel(theme: ProposalTheme): string {
+  getThemeLabel(theme: ProposalTheme | string): string {
     return this.proposalThemes.find(t => t.id === theme)?.label || theme;
   }
 
@@ -456,10 +539,29 @@ clearPhoto(): void {
         return 'Approuvée';
       case 'PLANIFIEE':
         return 'Planifiée';
+      case 'ANNULEE':
+      case 'REJETEE':
+        return 'Annulée';
       case 'EN_EXAMEN':
       default:
         return 'En examen';
     }
+  }
+
+  getDecisionBadgeLabel(status?: string): string {
+    const s = (status || '').toUpperCase();
+    if (s.includes('PLAN')) return 'Planifiée';
+    if (s.includes('APPR') || s.includes('VALID')) return 'Approuvée';
+    if (s.includes('ANNUL') || s.includes('REJET') || s.includes('CANCEL')) return 'Annulée';
+    return 'En examen';
+  }
+
+  getDecisionBadgeClass(status?: string): string {
+    const s = (status || '').toUpperCase();
+    if (s.includes('PLAN')) return 'bg-sky-50 text-sky-700 border border-sky-200';
+    if (s.includes('APPR') || s.includes('VALID')) return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+    if (s.includes('ANNUL') || s.includes('REJET') || s.includes('CANCEL')) return 'bg-rose-50 text-rose-700 border border-rose-200';
+    return 'bg-slate-100 text-slate-600 border border-slate-200';
   }
 
   logout(): void {
@@ -546,14 +648,12 @@ clearPhoto(): void {
     const borderColor = incident.status === 'RESOLU' ? 'border-emerald-600'
                       : incident.status === 'EN_COURS' ? 'border-sky-600' : 'border-amber-500';
 
-    // 1. Marqueur photo miniature
     const el = document.createElement('div');
     el.className = `w-11 h-11 rounded-full overflow-hidden shadow-lg border-2 ${borderColor} bg-white cursor-pointer hover:scale-125 transition-transform duration-200`;
     el.innerHTML = `
       <img src="${incident.photoUrl}" alt="${incident.title}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=800'" />
     `;
 
-    // 2. Contenu dynamique de la popup
     const popupDiv = document.createElement('div');
     popupDiv.className = 'p-3 min-w-[220px] font-sans';
 
@@ -586,7 +686,6 @@ clearPhoto(): void {
 
     updatePopupContent();
 
-    // 3. Création et association de la Popup MapLibre
     const popup = new this.maplibregl.Popup({ offset: 25, closeButton: true, closeOnClick: true })
       .setDOMContent(popupDiv);
 
@@ -653,29 +752,28 @@ clearPhoto(): void {
     return String(inc.userId) === String(currentUserId);
   }
 
-  
   getEmptyIncidentsMessage(): { title: string; subtitle: string } {
-  if (this.searchQuery().trim() || this.activeFilter() !== 'ALL') {
+    if (this.searchQuery().trim() || this.activeFilter() !== 'ALL') {
+      return {
+        title: 'Aucun signalement ne correspond à ce filtre',
+        subtitle: 'Essaie de réinitialiser le statut ou ta recherche.'
+      };
+    }
+
+    if (this.activeTab() === 'MY_REPORTS') {
+      return {
+        title: "Tu n'as encore publié aucun signalement",
+        subtitle: 'Utilise le formulaire pour déclarer un incident à Fès.'
+      };
+    }
+
     return {
-      title: 'Aucun signalement ne correspond à ce filtre',
-      subtitle: 'Essaie de réinitialiser le statut ou ta recherche.'
+      title: 'Aucun signalement enregistré pour le moment',
+      subtitle: 'Sois le premier citoyen à signaler un incident sur la carte.'
     };
   }
 
-  if (this.activeTab() === 'MY_REPORTS') {
-    return {
-      title: "Tu n'as encore publié aucun signalement",
-      subtitle: 'Utilise le formulaire pour déclarer un incident à Fès.'
-    };
-  }
-
-  return {
-    title: 'Aucun signalement enregistré pour le moment',
-    subtitle: 'Sois le premier citoyen à signaler un incident sur la carte.'
-  };
-}
-
-selectedReport = signal<any | null>(null);
+  selectedReport = signal<any | null>(null);
 
   openReportDetails(item: any): void {
     this.selectedReport.set(item);

@@ -16,6 +16,7 @@ import {
   FIELD_TEAMS,
   IncidentSortKey,
   IncidentStatus,
+  ProposalRoutingQueue,
   ProposalStatus,
   SERVICE_CONFIG,
   ServiceIncident,
@@ -31,6 +32,8 @@ import {
 } from './chef.model';
 
 export type ChefQueueTab = 'ACTIVE' | 'TO_VERIFY' | 'SPAM';
+export type ProposalSortKey = 'RAG' | 'VOTES';
+export type ProposalDecisionFilter = 'ALL' | 'EN_EXAMEN' | 'APPROUVEE' | 'PLANIFIEE' | 'ANNULEE';
 
 @Component({
   selector: 'app-dashboard',
@@ -50,6 +53,7 @@ export class Dashboard implements OnInit, OnDestroy {
   readonly statusLabel = getStatusFrenchLabel;
   readonly proposalStatusLabel = getProposalStatusFrenchLabel;
   readonly themeLabel = getThemeFrenchLabel;
+  readonly detectFesDistrict = detectFesDistrict;
 
   currentUser = signal<{
     id?: number;
@@ -63,8 +67,11 @@ export class Dashboard implements OnInit, OnDestroy {
   chefServiceKey = signal<ServiceKey>('ELECTRICITY_WATER');
   viewMode = signal<'GRID' | 'MAP' | 'STATS'>('GRID');
   queueTab = signal<ChefQueueTab>('ACTIVE');
+  proposalQueueTab = signal<ProposalRoutingQueue>('ELIGIBLE');
+  proposalDecisionFilter = signal<ProposalDecisionFilter>('ALL');
   statusFilter = signal<IncidentStatus | 'ALL' | 'URGENT'>('ALL');
   sortBy = signal<IncidentSortKey>('URGENCY');
+  proposalSortMode = signal<ProposalSortKey>('RAG');
   searchQuery = signal('');
 
   incidents = signal<ServiceIncident[]>([]);
@@ -74,7 +81,12 @@ export class Dashboard implements OnInit, OnDestroy {
   selectedIncident = signal<ServiceIncident | null>(null);
   selectedProposal = signal<ServiceProposal | null>(null);
 
-  // Affiche ou masque le panneau "Voir traitement" (rapport & photo équipe terrain) dans la modale
+  // État Override Humain (Palier 4)
+  overrideQueue = signal<ProposalRoutingQueue>('ELIGIBLE');
+  overrideManualScore = signal<number | null>(null);
+  overrideReason = signal<string>('');
+  overrideSubmitting = signal<boolean>(false);
+
   showTreatmentPanel = signal(false);
 
   toast = signal<{ message: string; type: 'success' | 'info' } | null>(null);
@@ -175,7 +187,6 @@ export class Dashboard implements OnInit, OnDestroy {
       });
   });
 
-  // File principale : uniquement disponibles / validés (hors SPAM, DOUBLON, A_VERIFIER)
   activeServiceIncidents = computed(() =>
     this.serviceIncidents().filter(inc => {
       const aiSt = (inc.aiStatus || '').toUpperCase().trim();
@@ -183,14 +194,12 @@ export class Dashboard implements OnInit, OnDestroy {
     })
   );
 
-  // Boîte "À vérifier"
   toVerifyIncidents = computed(() =>
     this.serviceIncidents().filter(
       inc => (inc.aiStatus || '').toUpperCase().trim() === 'A_VERIFIER'
     )
   );
 
-  // Boîte "Spam"
   spamIncidents = computed(() =>
     this.serviceIncidents().filter(
       inc => (inc.aiStatus || '').toUpperCase().trim() === 'SPAM'
@@ -318,21 +327,96 @@ export class Dashboard implements OnInit, OnDestroy {
 
   sortedProposals = computed(() => {
     const q = this.searchQuery().toLowerCase().trim();
-    return [...this.proposals()]
-      .filter(
-        p =>
-          !q ||
-          (p.title || '').toLowerCase().includes(q) ||
-          (p.address || '').toLowerCase().includes(q) ||
-          getThemeFrenchLabel(p.theme).toLowerCase().includes(q) ||
-          (p.description || '').toLowerCase().includes(q)
-      )
-      .sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0))
-      .map(p => ({
-        ...p,
-        status: (p.status as ProposalStatus) || 'EN_EXAMEN',
-        dateLabel: this.formatDateTime(p.createdAt)
-      }));
+    const mode = this.proposalSortMode();
+
+    const filtered = [...this.proposals()].filter(
+      p =>
+        !q ||
+        (p.title || '').toLowerCase().includes(q) ||
+        (p.address || '').toLowerCase().includes(q) ||
+        getThemeFrenchLabel(p.theme).toLowerCase().includes(q) ||
+        (p.description || '').toLowerCase().includes(q) ||
+        (p.matchedHolidayName || '').toLowerCase().includes(q) ||
+        (p.ragReason || '').toLowerCase().includes(q)
+    );
+
+    const ordered = filtered.sort((a, b) => {
+      const isSpamA = (a.routingQueue || '').toUpperCase() === 'SPAM';
+      const isSpamB = (b.routingQueue || '').toUpperCase() === 'SPAM';
+      if (isSpamA !== isSpamB) return isSpamA ? 1 : -1;
+
+      if (mode === 'RAG') {
+        const rankA = a.rank ?? Number.MAX_SAFE_INTEGER;
+        const rankB = b.rank ?? Number.MAX_SAFE_INTEGER;
+        if (rankA !== rankB) return rankA - rankB;
+
+        const scoreA = this.getEffectiveProposalScore(a) ?? -1;
+        const scoreB = this.getEffectiveProposalScore(b) ?? -1;
+        if (scoreA !== scoreB) return scoreB - scoreA;
+      }
+      return (b.votes ?? 0) - (a.votes ?? 0);
+    });
+
+    return ordered.map((p, idx) => ({
+      ...p,
+      routingQueue: (p.routingQueue as ProposalRoutingQueue) || 'ELIGIBLE',
+      rank:
+        (p.routingQueue || '').toUpperCase() === 'SPAM'
+          ? null
+          : mode === 'RAG'
+          ? (p.rank ?? idx + 1)
+          : (idx + 1),
+      status: (p.status as ProposalStatus) || 'EN_EXAMEN',
+      dateLabel: this.formatDateTime(p.createdAt)
+    }));
+  });
+
+  eligibleProposals = computed(() =>
+    this.sortedProposals().filter(p => (p.routingQueue || 'ELIGIBLE').toUpperCase() === 'ELIGIBLE')
+  );
+
+  reviewProposals = computed(() =>
+    this.sortedProposals().filter(p => (p.routingQueue || '').toUpperCase() === 'NEEDS_REVIEW')
+  );
+
+  spamProposals = computed(() =>
+    this.sortedProposals().filter(p => (p.routingQueue || '').toUpperCase() === 'SPAM')
+  );
+
+  proposalDecisionStats = computed(() => {
+    const base =
+      this.proposalQueueTab() === 'NEEDS_REVIEW'
+        ? this.reviewProposals()
+        : this.proposalQueueTab() === 'SPAM'
+        ? this.spamProposals()
+        : this.eligibleProposals();
+
+    const norm = (s?: string) => (s || 'EN_EXAMEN').toUpperCase().trim();
+    return {
+      total: base.length,
+      inReview: base.filter(p => norm(p.status) === 'EN_EXAMEN').length,
+      approved: base.filter(p => norm(p.status) === 'APPROUVEE').length,
+      planned: base.filter(p => norm(p.status) === 'PLANIFIEE').length,
+      cancelled: base.filter(p => ['ANNULEE', 'REJETEE'].includes(norm(p.status))).length
+    };
+  });
+
+  filteredProposals = computed(() => {
+    const queueList =
+      this.proposalQueueTab() === 'NEEDS_REVIEW'
+        ? this.reviewProposals()
+        : this.proposalQueueTab() === 'SPAM'
+        ? this.spamProposals()
+        : this.eligibleProposals();
+
+    const df = this.proposalDecisionFilter();
+    if (df === 'ALL') return queueList;
+
+    return queueList.filter(p => {
+      const s = (p.status || 'EN_EXAMEN').toUpperCase().trim();
+      if (df === 'ANNULEE') return s === 'ANNULEE' || s === 'REJETEE';
+      return s === df;
+    });
   });
 
   constructor() {
@@ -501,12 +585,25 @@ export class Dashboard implements OnInit, OnDestroy {
     const defaultTeam = this.availableTeams()[0]?.id;
 
     if (this.chefServiceKey() === 'PROPOSALS') {
-      this.chefService.getAllProposals().subscribe({
+      this.chefService.getRankedProposals().subscribe({
         next: (list) => {
           this.proposals.set(Array.isArray(list) ? list : []);
+          if (this.selectedProposal()) {
+            const refreshed = list.find(p => p.id === this.selectedProposal()!.id) || null;
+            this.selectedProposal.set(refreshed);
+            if (refreshed) this.syncOverrideForm(refreshed);
+          }
           this.loading.set(false);
         },
-        error: () => this.loading.set(false)
+        error: () => {
+          this.chefService.getAllProposals().subscribe({
+            next: (fallbackList) => {
+              this.proposals.set(Array.isArray(fallbackList) ? fallbackList : []);
+              this.loading.set(false);
+            },
+            error: () => this.loading.set(false)
+          });
+        }
       });
     } else {
       this.chefService.getAllIncidents().subscribe({
@@ -560,15 +657,86 @@ export class Dashboard implements OnInit, OnDestroy {
     event?.stopPropagation();
     this.selectedIncident.set(null);
     this.selectedProposal.set(prop);
+    this.syncOverrideForm(prop);
+  }
+
+  private syncOverrideForm(prop: ServiceProposal): void {
+    const q = (prop.routingQueue || 'ELIGIBLE').toUpperCase() as ProposalRoutingQueue;
+    this.overrideQueue.set(['ELIGIBLE', 'NEEDS_REVIEW', 'SPAM'].includes(q) ? q : 'ELIGIBLE');
+    this.overrideManualScore.set(
+      prop.manualScore !== null && prop.manualScore !== undefined
+        ? prop.manualScore
+        : (prop.ragScore ?? null)
+    );
+    this.overrideReason.set(prop.humanOverrideReason || '');
   }
 
   closeDetails(): void {
     this.selectedIncident.set(null);
     this.selectedProposal.set(null);
     this.showTreatmentPanel.set(false);
+    this.overrideReason.set('');
   }
 
-  // Valide un incident "À vérifier" côté backend pour qu'il passe dans la file principale "À traiter"
+  getEffectiveProposalScore(prop: ServiceProposal): number | null {
+    if (prop.manualScore !== null && prop.manualScore !== undefined) {
+      return prop.manualScore;
+    }
+    if (prop.ragScore !== null && prop.ragScore !== undefined) {
+      return prop.ragScore;
+    }
+    return null;
+  }
+
+  getProposalCompliance(prop: ServiceProposal): string | null {
+    return prop.complianceStatus || prop.eligibilityStatus || null;
+  }
+
+  isProposalDecisionLocked(prop: ServiceProposal): boolean {
+    const s = (prop.status || 'EN_EXAMEN').toUpperCase().trim();
+    return s === 'PLANIFIEE' || s === 'APPROUVEE' || s === 'ANNULEE' || s === 'REJETEE';
+  }
+
+  isDecisionButtonDisabled(prop: ServiceProposal, targetStatus: ProposalStatus | string): boolean {
+    const current = (prop.status || 'EN_EXAMEN').toUpperCase().trim();
+    const target = (targetStatus || '').toUpperCase().trim();
+    if (current === target) return true;
+    return this.isProposalDecisionLocked(prop);
+  }
+
+  submitHumanOverride(proposalId: number, event?: Event): void {
+    event?.stopPropagation();
+    const reason = this.overrideReason().trim();
+    if (!reason) {
+      this.triggerToast('Veuillez saisir un motif obligatoire pour l’override humain', 'info');
+      return;
+    }
+    if (this.overrideSubmitting()) return;
+
+    this.overrideSubmitting.set(true);
+    const u = this.currentUser();
+    const reviewer = `${u.prenom || ''} ${u.nom || ''}`.trim() || u.email || 'Chef de service';
+
+    this.chefService
+      .overrideProposalDecision(proposalId, {
+        routingQueue: this.overrideQueue(),
+        manualScore: this.overrideManualScore(),
+        reason,
+        reviewedBy: reviewer
+      })
+      .subscribe({
+        next: () => {
+          this.overrideSubmitting.set(false);
+          this.triggerToast('Décision humaine enregistrée (override)', 'success');
+          this.loadData();
+        },
+        error: () => {
+          this.overrideSubmitting.set(false);
+          this.triggerToast("Erreur lors de l'enregistrement de l'override", 'info');
+        }
+      });
+  }
+
   approveForTreatment(incidentId: number, event?: Event): void {
     event?.stopPropagation();
     const reason = 'Validé manuellement par le chef de service';
@@ -597,7 +765,6 @@ export class Dashboard implements OnInit, OnDestroy {
     });
   }
 
-  // Supprime définitivement un incident côté backend (ex. boîte Spam ou rejet depuis boîte À vérifier)
   deleteIncident(incidentId: number, event?: Event): void {
     event?.stopPropagation();
 
@@ -677,21 +844,99 @@ export class Dashboard implements OnInit, OnDestroy {
     });
   }
 
-  changeProposalStatus(proposalId: number, status: ProposalStatus, event?: Event): void {
+  changeProposalStatus(proposalId: number, status: ProposalStatus | string, event?: Event): void {
     event?.stopPropagation();
-    this.chefService.updateProposalStatus(proposalId, status).subscribe({
+    const existing = this.proposals().find(p => p.id === proposalId);
+    if (existing && this.isProposalDecisionLocked(existing)) {
+      this.triggerToast('Décision déjà verrouillée pour cette proposition', 'info');
+      return;
+    }
+
+    const typedStatus = status as ProposalStatus;
+    this.chefService.updateProposalStatus(proposalId, typedStatus).subscribe({
       next: (updated) => {
-        const nextStatus = (updated.status as ProposalStatus) || status;
+        const nextStatus = (updated.status as ProposalStatus) || typedStatus;
         this.proposals.update(list =>
           list.map(p => (p.id === proposalId ? { ...p, status: nextStatus } : p))
         );
         if (this.selectedProposal()?.id === proposalId) {
           this.selectedProposal.set({ ...this.selectedProposal()!, status: nextStatus });
         }
-        this.triggerToast(`Proposition : ${getProposalStatusFrenchLabel(nextStatus)}`, 'success');
+        this.triggerToast(`Proposition : ${getProposalStatusFrenchLabel(nextStatus)} (verrouillée)`, 'success');
       },
       error: () => this.triggerToast('Erreur lors de la mise à jour de la proposition', 'info')
     });
+  }
+
+  moveProposalToQueue(proposalId: number, routingQueue: ProposalRoutingQueue, event?: Event): void {
+    event?.stopPropagation();
+    this.chefService.updateProposalRouting(proposalId, routingQueue).subscribe({
+      next: () => {
+        this.loadData();
+        this.triggerToast(`Proposition déplacée vers ${routingQueue}`, 'success');
+      },
+      error: () => this.triggerToast('Erreur lors du routage de la proposition', 'info')
+    });
+  }
+
+  deleteProposal(proposalId: number, event?: Event): void {
+    event?.stopPropagation();
+    this.chefService.deleteProposal(proposalId).subscribe({
+      next: () => {
+        this.proposals.update(list => list.filter(p => p.id !== proposalId));
+        if (this.selectedProposal()?.id === proposalId) {
+          this.closeDetails();
+        }
+        this.triggerToast('Proposition supprimée définitivement', 'info');
+      },
+      error: () => this.triggerToast('Erreur lors de la suppression de la proposition', 'info')
+    });
+  }
+
+  formatHolidayLabel(holidayId?: string | null): string {
+    switch (holidayId) {
+      case 'fete-du-trone':
+        return 'Fête du Trône';
+      case 'marche-verte':
+        return 'Marche Verte';
+      case 'fete-independance':
+        return "Fête de l'Indépendance";
+      case 'fete-jeunesse':
+        return 'Fête de la Jeunesse';
+      default:
+        return holidayId || 'Auto-détection';
+    }
+  }
+
+  getComplianceLabel(status?: string | null): string {
+    switch ((status || '').toUpperCase().trim()) {
+      case 'CONFORME':
+        return 'Conforme';
+      case 'PARTIEL':
+        return 'Partiel';
+      case 'NON_CONFORME':
+        return 'Non conforme';
+      case 'SPAM':
+        return 'Spam';
+      case 'FALLBACK':
+        return 'Mode repli';
+      default:
+        return status || '';
+    }
+  }
+
+  getComplianceBadgeClass(status?: string | null): string {
+    switch ((status || '').toUpperCase().trim()) {
+      case 'CONFORME':
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      case 'PARTIEL':
+        return 'bg-amber-50 text-amber-800 border-amber-200';
+      case 'NON_CONFORME':
+      case 'SPAM':
+        return 'bg-red-50 text-red-700 border-red-200';
+      default:
+        return 'bg-slate-100 text-slate-600 border-slate-200';
+    }
   }
 
   getAiStatusBadgeClass(aiStatus?: string | null): string {
@@ -731,14 +976,17 @@ export class Dashboard implements OnInit, OnDestroy {
     }
   }
 
-  getStatusBadgeClass(status: string): string {
-    switch (status) {
+  getStatusBadgeClass(status?: string): string {
+    switch ((status || '').toUpperCase().trim()) {
       case 'RESOLU':
       case 'APPROUVEE':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'EN_COURS':
       case 'PLANIFIEE':
         return 'bg-sky-50 text-sky-700 border-sky-200';
+      case 'ANNULEE':
+      case 'REJETEE':
+        return 'bg-rose-50 text-rose-700 border-rose-200';
       default:
         return 'bg-amber-50 text-amber-800 border-amber-200';
     }

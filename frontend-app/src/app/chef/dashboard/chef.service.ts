@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import {
   AiIncidentStatus,
   IncidentStatus,
+  OverrideProposalPayload,
+  ProposalRoutingQueue,
   ProposalStatus,
   ServiceIncident,
   ServiceProposal,
@@ -36,6 +38,12 @@ export class ChefService {
     });
   }
 
+  getRankedProposals(): Observable<ServiceProposal[]> {
+    return this.http.get<ServiceProposal[]>(`${this.apiUrl}/proposals/ranked`, {
+      headers: this.getAuthHeaders()
+    });
+  }
+
   updateIncidentStatus(
     id: number,
     status: IncidentStatus,
@@ -56,8 +64,7 @@ export class ChefService {
     );
   }
 
-  // Adaptez l'URL / verbe (PATCH ou PUT) selon votre IncidentController Spring Boot
- updateIncidentAiStatus(
+  updateIncidentAiStatus(
     id: number,
     aiStatus: AiIncidentStatus,
     aiReason?: string
@@ -82,5 +89,26 @@ export class ChefService {
       { headers: this.getAuthHeaders() }
     );
   }
-  
+
+  updateProposalRouting(id: number, routingQueue: ProposalRoutingQueue): Observable<ServiceProposal> {
+    return this.http.put<ServiceProposal>(
+      `${this.apiUrl}/proposals/${id}/routing`,
+      { routingQueue },
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  overrideProposalDecision(id: number, payload: OverrideProposalPayload): Observable<ServiceProposal> {
+    return this.http.put<ServiceProposal>(
+      `${this.apiUrl}/proposals/${id}/override`,
+      payload,
+      { headers: this.getAuthHeaders() }
+    );
+  }
+
+  deleteProposal(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/proposals/${id}`, {
+      headers: this.getAuthHeaders()
+    });
+  }
 }
