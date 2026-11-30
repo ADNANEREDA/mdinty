@@ -1,0 +1,496 @@
+<header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-slate-200/80 font-sans">
+  <div class="min-h-16 px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <img src="logo.png" alt="Mdinty" class="w-11 h-11 object-contain rounded-xl bg-slate-50 p-1 border border-slate-100" onerror="this.style.display='none'" />
+      <div class="leading-none">
+        <span class="font-heading font-bold text-lg text-brand tracking-tight block">Mdinty</span>
+        <span class="text-[9px] font-bold tracking-[0.18em] text-accent uppercase">Fès Smart City · Terrain</span>
+      </div>
+    </div>
+
+    <span class="px-3.5 py-1.5 rounded-full bg-sky-50 text-brand border border-sky-200/70 text-xs font-semibold flex items-center gap-1.5">
+      <span>👷</span>
+      <span>{{ teamMeta().label }}</span>
+      <span class="text-slate-300">·</span>
+      <span class="text-slate-600 font-medium">{{ teamMeta().serviceLabel }}</span>
+    </span>
+
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+        <div class="w-9 h-9 rounded-full bg-brand text-white font-bold text-xs flex items-center justify-center ring-2 ring-accent/30 shadow-xs">
+          {{ getUserInitials() }}
+        </div>
+        <div class="hidden sm:block leading-tight">
+          <span class="text-sm font-semibold text-brand block">
+            {{ currentUser().prenom || 'Chef' }} {{ currentUser().nom || 'Équipe' }}
+          </span>
+          <span class="text-[10px] text-slate-500 block">Chef d'Équipe Terrain</span>
+        </div>
+      </div>
+      <button
+        type="button"
+        (click)="logout()"
+        class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+      >
+        Déconnexion
+      </button>
+    </div>
+  </div>
+  <div class="h-[3px] w-full bg-[repeating-linear-gradient(90deg,#0c4a6e_0px,#0c4a6e_24px,#d97706_24px,#d97706_48px,#15803d_48px,#15803d_72px)] opacity-85"></div>
+</header>
+
+@if (toast(); as t) {
+  <div class="fixed top-20 right-4 z-50 animate-slide-top">
+    <div
+      [class]="t.type === 'success' ? 'bg-emerald-600 text-white' : 'bg-brand text-white'"
+      class="px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 border border-white/15"
+    >
+      <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px]">
+        {{ t.type === 'success' ? '✓' : 'i' }}
+      </span>
+      <span>{{ t.message }}</span>
+    </div>
+  </div>
+}
+
+<main class="min-h-[calc(100vh-4.25rem)] fes-zellige-bg py-7 px-4 sm:px-6 font-sans">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- EN-TÊTE & KPIs -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200/70 text-brand text-[10px] font-bold uppercase tracking-wider">
+          Espace Chef d'Équipe Terrain
+        </span>
+        <h1 class="font-heading text-2xl font-bold text-brand mt-1.5 tracking-tight">{{ teamMeta().label }}</h1>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Missions assignées par <span class="font-medium text-slate-700">{{ teamMeta().serviceLabel }}</span> · Localisation, itinéraire et rapport de clôture
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/70 shadow-xs text-center min-w-[88px]">
+          <div class="text-[10px] text-sky-700 font-semibold uppercase tracking-wide">En cours</div>
+          <div class="text-xl font-bold text-sky-600 mt-0.5">{{ kpis().inProgress }}</div>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/70 shadow-xs text-center min-w-[88px]">
+          <div class="text-[10px] text-emerald-700 font-semibold uppercase tracking-wide">Résolus</div>
+          <div class="text-xl font-bold text-emerald-600 mt-0.5">{{ kpis().resolved }}</div>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/70 shadow-xs text-center min-w-[88px]">
+          <div class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Membres</div>
+          <div class="text-xl font-bold text-brand mt-0.5">{{ kpis().membersCount }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBRES DE L'ÉQUIPE -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/70 shadow-xs space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-heading text-sm font-bold text-brand flex items-center gap-1.5">
+            <span>👥 Membres de l'équipe</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+              {{ members().length }}
+            </span>
+          </h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">
+            Cliquez sur un membre pour l'inclure ou le retirer du rapport transmis au Chef de Service
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="showAddMemberForm.set(!showAddMemberForm())"
+          class="px-3.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200/60 text-brand text-xs font-semibold transition-colors cursor-pointer"
+        >
+          {{ showAddMemberForm() ? 'Fermer' : '+ Ajouter un membre' }}
+        </button>
+      </div>
+
+      @if (showAddMemberForm()) {
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 p-3.5 rounded-xl bg-slate-50/90 border border-slate-200">
+          <input
+            type="text"
+            [ngModel]="newMemberName()"
+            (ngModelChange)="newMemberName.set($event)"
+            placeholder="Nom complet"
+            class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:border-brand focus:outline-none"
+          />
+          <input
+            type="text"
+            [ngModel]="newMemberRole()"
+            (ngModelChange)="newMemberRole.set($event)"
+            placeholder="Rôle / Spécialité"
+            class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:border-brand focus:outline-none"
+          />
+          <input
+            type="text"
+            [ngModel]="newMemberPhone()"
+            (ngModelChange)="newMemberPhone.set($event)"
+            placeholder="Téléphone"
+            class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:border-brand focus:outline-none"
+          />
+          <button
+            type="button"
+            (click)="addNewMember()"
+            class="px-3.5 py-2 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-sky-900 transition-colors cursor-pointer"
+          >
+            Enregistrer
+          </button>
+        </div>
+      }
+
+      <div class="flex flex-wrap gap-2.5">
+        @for (m of members(); track m.id) {
+          <button
+            type="button"
+            (click)="toggleMemberSelection(m.id)"
+            [class]="selectedMemberIds().includes(m.id)
+              ? 'bg-sky-50/90 border-brand/70 text-brand ring-1 ring-brand/20'
+              : 'bg-slate-50/70 border-slate-200 text-slate-600 hover:bg-slate-100/70'"
+            class="px-3.5 py-2 rounded-xl border text-left text-xs transition-all cursor-pointer flex items-center gap-2.5"
+          >
+            <span class="w-7 h-7 rounded-full bg-brand text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+              {{ m.fullName[0] }}
+            </span>
+            <div>
+              <div class="font-bold leading-tight flex items-center gap-1">
+                <span>{{ m.fullName }}</span>
+                @if (selectedMemberIds().includes(m.id)) {
+                  <span class="text-emerald-600 font-bold">✓</span>
+                }
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">
+                {{ m.roleTitle }} @if (m.phone) { · {{ m.phone }} }
+              </div>
+            </div>
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- FILTRES MISSIONS -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="inline-flex bg-white p-1 rounded-2xl border border-slate-200/70 shadow-2xs gap-1">
+        <button
+          type="button"
+          (click)="statusFilter.set('EN_COURS')"
+          [class]="statusFilter() === 'EN_COURS' ? 'bg-sky-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-50'"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+        >
+          En cours ({{ kpis().inProgress }})
+        </button>
+        <button
+          type="button"
+          (click)="statusFilter.set('RESOLU')"
+          [class]="statusFilter() === 'RESOLU' ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-50'"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+        >
+          Résolus ({{ kpis().resolved }})
+        </button>
+        <button
+          type="button"
+          (click)="statusFilter.set('ALL')"
+          [class]="statusFilter() === 'ALL' ? 'bg-brand text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-50'"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+        >
+          Toutes ({{ kpis().total }})
+        </button>
+      </div>
+
+      <button
+        type="button"
+        (click)="loadDashboardData()"
+        class="px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-xs font-semibold text-brand hover:bg-slate-50 transition-colors cursor-pointer shadow-2xs"
+      >
+        ↻ Actualiser
+      </button>
+    </div>
+
+    <!-- MISSIONS + CARTE TRAJET + RAPPORT -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 space-y-3.5 lg:max-h-[calc(100vh-14rem)] lg:overflow-y-auto pr-1">
+        @if (filteredMissions().length === 0) {
+          <div class="bg-white rounded-2xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500">
+            Aucun incident assigné dans cette catégorie pour {{ teamMeta().label }}.
+          </div>
+        } @else {
+          @for (inc of filteredMissions(); track inc.id) {
+            <div
+              (click)="selectMission(inc)"
+              [class]="selectedMission()?.id === inc.id
+                ? 'border-2 border-brand ring-2 ring-brand/10 shadow-md bg-white'
+                : 'border border-slate-200/70 hover:border-brand/40 shadow-xs bg-white/95 hover:bg-white'"
+              class="rounded-2xl overflow-hidden cursor-pointer transition-all"
+            >
+              <div class="relative h-36 w-full bg-slate-100">
+                <img
+                  [src]="getMissionPhotoUrl(inc)"
+                  (error)="onImgError($event)"
+                  [alt]="inc.title"
+                  class="w-full h-full object-cover"
+                />
+                <span
+                  [class]="inc.status === 'RESOLU' ? 'bg-emerald-600 text-white' : 'bg-sky-600 text-white'"
+                  class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide shadow-xs"
+                >
+                  {{ statusLabel(inc.status) }}
+                </span>
+              </div>
+
+              <div class="p-4 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-brand font-semibold border border-sky-100">
+                    {{ categoryLabel(inc.category) }}
+                  </span>
+                  <span class="text-slate-400 font-medium truncate">{{ detectFesDistrict(inc.address) }}</span>
+                </div>
+                <h3 class="font-heading font-bold text-sm text-brand leading-snug">{{ inc.title }}</h3>
+                <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">{{ inc.description }}</p>
+                <div class="text-[11px] text-slate-600 pt-2 border-t border-slate-100 flex items-center gap-1.5">
+                  <span>📍</span>
+                  <span class="truncate">{{ inc.address }}</span>
+                </div>
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <div class="lg:col-span-7 space-y-5 lg:max-h-[calc(100vh-14rem)] lg:overflow-y-auto pr-1">
+        @if (selectedMission(); as mission) {
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1.5">
+                <h2 class="font-heading font-bold text-base text-brand">
+                  Localisation & Trajet vers l'incident
+                </h2>
+                <div class="text-xs text-slate-600 space-y-1 bg-slate-50/90 p-2.5 rounded-xl border border-slate-100">
+                  <p class="flex items-center gap-1.5">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
+                    <strong class="text-slate-700">Départ :</strong>
+                    <span>{{ currentOrigin().label }}</span>
+                    <span class="text-slate-400">({{ currentOrigin().lat | number:'1.4-4' }}, {{ currentOrigin().lng | number:'1.4-4' }})</span>
+                  </p>
+                  <p class="flex items-center gap-1.5">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
+                    <strong class="text-slate-700">Arrivée :</strong>
+                    <span class="truncate">{{ mission.address }}</span>
+                    <span class="text-slate-400 shrink-0">({{ mission.latitude | number:'1.4-4' }}, {{ mission.longitude | number:'1.4-4' }})</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  (click)="useCurrentLocation()"
+                  [disabled]="locating()"
+                  class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-brand border border-sky-200/70 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  {{ locating() ? 'GPS...' : '📍 Ma position' }}
+                </button>
+                @if (routeInfo(); as r) {
+                  <span class="px-3 py-1.5 rounded-xl bg-sky-50 text-brand border border-sky-200/60 text-xs font-bold">
+                    ~ {{ r.distanceKm }} km · {{ r.durationMin }} min
+                  </span>
+                } @else {
+                  <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-semibold">
+                    Calcul...
+                  </span>
+                }
+                <a
+                  [href]="getGoogleMapsDirectionsUrl(mission.latitude, mission.longitude)"
+                  target="_blank"
+                  rel="noopener"
+                  class="px-3.5 py-1.5 rounded-xl bg-brand hover:bg-sky-900 text-white text-xs font-semibold transition-colors shadow-2xs"
+                >
+                  Itinéraire GPS ↗
+                </a>
+              </div>
+            </div>
+
+            <div id="field-team-route-map" class="w-full h-56 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-heading font-bold text-base text-brand">
+                  Rapport d'intervention au Chef de Service
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Passe l'incident à <strong class="text-emerald-700">RESOLU</strong> et remplace la photo initiale par la photo après résolution
+                </p>
+              </div>
+              @if (mission.status === 'RESOLU') {
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                  ✓ Résolu & Rapport transmis
+                </span>
+              }
+            </div>
+
+            @if (mission.status === 'RESOLU') {
+              <div class="space-y-3 bg-emerald-50/50 border border-emerald-200/70 rounded-2xl p-4">
+                <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">📝 {{ mission.resolutionNote }}</p>
+                @if (mission.resolutionPhotoUrl || mission.photoUrl) {
+                  <img
+                    [src]="getMissionPhotoUrl(mission)"
+                    (error)="onImgError($event)"
+                    alt="Photo après résolution"
+                    class="w-full h-52 object-cover rounded-xl border border-emerald-200"
+                  />
+                }
+              </div>
+            } @else {
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-700">
+                  Rapport de résolution pour le Chef de Service
+                </label>
+                <textarea
+                  rows="3"
+                  [ngModel]="resolutionNote()"
+                  (ngModelChange)="resolutionNote.set($event)"
+                  placeholder="Décrivez les travaux effectués sur place..."
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-xs text-slate-700 focus:border-brand focus:bg-white focus:outline-none transition-colors"
+                ></textarea>
+              </div>
+
+              <!-- Résumé de l'action effectuée -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-slate-700">
+                  Résumé de l'action effectuée
+                </label>
+                <input
+                  type="text"
+                  [ngModel]="interventionSummary()"
+                  (ngModelChange)="interventionSummary.set($event)"
+                  placeholder="Ex. Réfection de chaussée et nettoyage de la zone"
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs text-slate-700 focus:border-brand focus:bg-white focus:outline-none transition-colors"
+                />
+              </div>
+
+              <!-- Nombre d'agents & Coût total en MAD -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <label class="block text-xs font-semibold text-slate-700">
+                    Nombre d'agents sur place
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    [ngModel]="agentsCount()"
+                    (ngModelChange)="agentsCount.set($event === '' || $event === null ? null : +$event)"
+                    placeholder="Ex. 2"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs text-slate-700 focus:border-brand focus:bg-white focus:outline-none transition-colors"
+                  />
+                </div>
+
+                <div class="space-y-1.5">
+                  <label class="block text-xs font-semibold text-slate-700">
+                    Coût total (MAD)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    [ngModel]="actualCostMad()"
+                    (ngModelChange)="actualCostMad.set($event === '' || $event === null ? null : +$event)"
+                    placeholder="Ex. 450"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs text-slate-700 focus:border-brand focus:bg-white focus:outline-none transition-colors"
+                  />
+                </div>
+              </div>
+
+              <!-- Matériels utilisés -->
+              <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200 space-y-2.5">
+                <div class="text-xs font-semibold text-slate-700">
+                  Matériels utilisés
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input
+                    type="text"
+                    [ngModel]="newMaterialName()"
+                    (ngModelChange)="newMaterialName.set($event)"
+                    placeholder="Matériel (ex. Enrobé, Câble)"
+                    class="sm:col-span-5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs focus:border-brand focus:outline-none"
+                  />
+                  <input
+                    type="number"
+                    min="1"
+                    [ngModel]="newMaterialQty()"
+                    (ngModelChange)="newMaterialQty.set($event ? +$event : null)"
+                    placeholder="Qté"
+                    class="sm:col-span-2 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs focus:border-brand focus:outline-none"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    [ngModel]="newMaterialUnitCost()"
+                    (ngModelChange)="newMaterialUnitCost.set($event ? +$event : null)"
+                    placeholder="MAD/u"
+                    class="sm:col-span-3 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs focus:border-brand focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    (click)="addMaterialRow()"
+                    class="sm:col-span-2 px-3 py-1.5 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-sky-900 transition-colors cursor-pointer"
+                  >
+                    + Ajouter
+                  </button>
+                </div>
+
+                @if (materialsUsed().length > 0) {
+                  <ul class="space-y-1.5 pt-1">
+                    @for (item of materialsUsed(); track $index) {
+                      <li class="flex items-center justify-between text-xs bg-white px-3 py-1.5 rounded-xl border border-slate-200/80">
+                        <span class="text-slate-700">
+                          <strong>{{ item.name }}</strong> · Qté : {{ item.quantity }} · {{ item.unitCostMad }} MAD/u
+                        </span>
+                        <button
+                          type="button"
+                          (click)="removeMaterialRow($index)"
+                          class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer"
+                        >
+                          Retirer
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <label class="border-2 border-dashed border-slate-200 hover:border-brand rounded-2xl p-4 text-center cursor-pointer bg-slate-50/70 hover:bg-sky-50/30 transition-colors block">
+                  <input type="file" accept="image/*" (change)="onPhotoSelected($event)" class="hidden" />
+                  @if (photoPreviewUrl(); as preview) {
+                    <img [src]="preview" alt="Aperçu résolution" class="w-full h-28 object-cover rounded-xl mb-1.5" />
+                    <span class="text-[11px] font-semibold text-emerald-700">Photo prête à remplacer l'initiale ✓</span>
+                  } @else {
+                    <div class="text-xs font-semibold text-brand">📷 Joindre la photo après résolution</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Remplacera la première photo de l'incident</div>
+                  }
+                </label>
+
+                <button
+                  type="button"
+                  (click)="submitResolutionReport()"
+                  [disabled]="submitting()"
+                  class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                >
+                  {{ submitting() ? 'Envoi en cours...' : '✓ Envoyer le rapport & Marquer Résolu' }}
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="bg-white rounded-2xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-500">
+            Sélectionnez un incident assigné pour afficher l'itinéraire et envoyer votre rapport.
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</main>

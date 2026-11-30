@@ -64,6 +64,19 @@ public class Incident {
     @Column(name = "resolution_photo_url", length = 500)
     private String resolutionPhotoUrl;
 
+    // --- Champs structurés du rapport d'intervention terrain ---
+    @Column(name = "intervention_summary", columnDefinition = "TEXT")
+    private String interventionSummary;
+
+    @Column(name = "actual_cost_mad")
+    private Double actualCostMad;
+
+    @Column(name = "agents_count")
+    private Integer agentsCount;
+
+    @Column(name = "materials_used", columnDefinition = "TEXT")
+    private String materialsUsed;
+
     // --- Champs IA existants ---
     @Column(name = "ai_severity_score")
     private Double aiSeverityScore;
@@ -182,6 +195,18 @@ public class Incident {
 
     public String getResolutionPhotoUrl() { return resolutionPhotoUrl; }
     public void setResolutionPhotoUrl(String resolutionPhotoUrl) { this.resolutionPhotoUrl = resolutionPhotoUrl; }
+
+    public String getInterventionSummary() { return interventionSummary; }
+    public void setInterventionSummary(String interventionSummary) { this.interventionSummary = interventionSummary; }
+
+    public Double getActualCostMad() { return actualCostMad; }
+    public void setActualCostMad(Double actualCostMad) { this.actualCostMad = actualCostMad; }
+
+    public Integer getAgentsCount() { return agentsCount; }
+    public void setAgentsCount(Integer agentsCount) { this.agentsCount = agentsCount; }
+
+    public String getMaterialsUsed() { return materialsUsed; }
+    public void setMaterialsUsed(String materialsUsed) { this.materialsUsed = materialsUsed; }
 
     public Double getAiSeverityScore() { return aiSeverityScore; }
     public void setAiSeverityScore(Double aiSeverityScore) { this.aiSeverityScore = aiSeverityScore; }

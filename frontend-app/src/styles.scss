@@ -1,6 +1,7 @@
 /* 1. Import des polices Google Fonts (Outfit & Inter) */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap');
 @import 'maplibre-gl/dist/maplibre-gl.css';
+
 /* 2. Directives obligatoires Tailwind CSS */
 @tailwind base;
 @tailwind components;
@@ -12,6 +13,7 @@ body {
   background-color: #fafaf9; /* Fond sable de Fès */
   margin: 0;
 }
+
 @keyframes slideDownFade {
   0% {
     opacity: 0;
@@ -26,6 +28,7 @@ body {
 .animate-slide-top {
   animation: slideDownFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
 .fes-zellige-bg {
   background-color: #fafaf9;
   background-image: radial-gradient(circle at 2px 2px, rgba(12, 74, 110, 0.06) 1.5px, transparent 0),

@@ -13,6 +13,9 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
 
     List<Incident> findAllByOrderByCreatedAtDesc();
 
+    @Query("SELECT i FROM Incident i WHERE i.assignedTeam = :assignedTeam ORDER BY i.assignedAt DESC NULLS LAST, i.createdAt DESC")
+    List<Incident> findByAssignedTeamOrderByAssignedAtDesc(@Param("assignedTeam") String assignedTeam);
+
     @Query(value = """
         SELECT * FROM incidents i
         WHERE i.id <> :incidentId

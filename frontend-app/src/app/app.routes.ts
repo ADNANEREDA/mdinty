@@ -11,5 +11,9 @@ export const routes: Routes = [
   {
     path: 'chef/dashboard',
     loadComponent: () => import('./chef/dashboard/dashboard').then(m => m.Dashboard)
+  },
+  {
+    path: 'field-team/dashboard',
+    loadComponent: () => import('./equipe-terrain/dashboard/dashboard').then(m => m.FieldTeamDashboard)
   }
 ];

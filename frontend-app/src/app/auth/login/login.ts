@@ -43,7 +43,7 @@ export class Login {
       email: this.email,
       password: this.password
     }).subscribe({
-     next: (user) => {
+      next: (user) => {
         this.isLoading = false;
         this.cdr.detectChanges();
         localStorage.setItem('token', user.token);
@@ -57,7 +57,8 @@ export class Login {
             this.router.navigate(['/chef/dashboard']);
             break;
           case 'MEMBRE_EQUIPE':
-            alert(`Bienvenue Membre d'équipe (${user.serviceName}) : ${user.prenom} ${user.nom} !`);
+          case 'EQUIPE_TERRAIN':
+            this.router.navigate(['/field-team/dashboard']);
             break;
           case 'CITOYEN':
             this.router.navigate(['/citizen/dashboard']);

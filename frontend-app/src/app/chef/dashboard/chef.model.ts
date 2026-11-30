@@ -291,3 +291,18 @@ export function getThemeFrenchLabel(theme?: string): string {
       return theme || 'Proposition';
   }
 }
+export interface TeamMember {
+  id: number;
+  fullName: string;
+  roleTitle: string;
+  phone?: string;
+  teamKey: TeamKey | string;
+  active: boolean;
+}
+
+export interface FieldTeamMissionReportPayload {
+  incidentId: number;
+  resolutionNote: string;
+  photo: File;
+  participatingMembers?: string;
+}
