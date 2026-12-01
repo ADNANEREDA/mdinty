@@ -40,6 +40,11 @@ public class AuthController {
                                       || user.getPassword().equals(password);
 
             if (isPasswordValid) {
+                if (Boolean.FALSE.equals(user.getEnabled())) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                            .body(Map.of("message", "Ce compte est désactivé. Contactez l'administration de Mdinty."));
+                }
+
                 // Génération du token JWT signé contenant l'email, le rôle et l'ID
                 String token = jwtService.generateToken(user.getEmail(), user.getRole().name(), user.getId());
 
@@ -51,7 +56,8 @@ public class AuthController {
                         "email", user.getEmail(),
                         "telephone", user.getTelephone(),
                         "role", user.getRole().name(),
-                        "serviceName", user.getServiceName() != null ? user.getServiceName() : ""
+                        "serviceName", user.getServiceName() != null ? user.getServiceName() : "",
+                        "enabled", Boolean.TRUE.equals(user.getEnabled())
                 ));
             }
         }
@@ -71,6 +77,10 @@ public class AuthController {
             newUser.setRole(Role.CITOYEN);
         }
 
+        if (newUser.getEnabled() == null) {
+            newUser.setEnabled(true);
+        }
+
         newUser.setPassword(passwordEncoder.encode(newUser.getPassword()));
         User savedUser = userRepository.save(newUser);
 
@@ -81,7 +91,8 @@ public class AuthController {
                 "token", token,
                 "id", savedUser.getId(),
                 "email", savedUser.getEmail(),
-                "role", savedUser.getRole().name()
+                "role", savedUser.getRole().name(),
+                "enabled", Boolean.TRUE.equals(savedUser.getEnabled())
         ));
     }
 }

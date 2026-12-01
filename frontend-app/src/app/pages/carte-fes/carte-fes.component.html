@@ -1,0 +1,188 @@
+<div class="min-h-screen flex flex-col bg-[#f4f6f9] text-slate-900">
+  <app-navbar></app-navbar>
+
+  <main class="flex-1">
+    <!-- EN-TÊTE CARTE LIVE -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#061529] via-[#0b2545] to-[#123763] text-white">
+      <div
+        class="absolute inset-0 bg-cover bg-center opacity-20"
+        style="background-image: url('/hero-fes.png');"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#061529]/95 via-[#0b2545]/85 to-[#061529]/75"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-400/30 text-xs font-bold text-amber-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>Carte Interactive · Fès Smart City</span>
+          </span>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+            Carte Live de <span class="text-amber-400">Fès</span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+            Visualisez les interventions en cours, les actions résolues et les signalements par quartier à travers Fès.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <button
+            type="button"
+            (click)="resetCenterFes()"
+            class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-bold text-white transition cursor-pointer">
+            Recentrer sur Fès
+          </button>
+          <a
+            routerLink="/login"
+            class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition">
+            Signaler un incident
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTRES + CARTE + LISTE LATÉRALE -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <!-- Barre de filtres -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            *ngFor="let cat of categories"
+            type="button"
+            (click)="setCategory(cat)"
+            [class]="selectedCategory() === cat
+              ? 'px-3.5 py-2 rounded-xl bg-[#0b2545] text-amber-300 text-xs font-extrabold transition cursor-pointer'
+              : 'px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer'">
+            {{ cat }}
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select
+            [ngModel]="selectedStatus()"
+            (ngModelChange)="setStatus($event)"
+            aria-label="Filtrer par statut"
+            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="TOUS">Tous statuts</option>
+            <option value="NOUVEAU">Nouveau</option>
+            <option value="EN_COURS">En intervention</option>
+            <option value="RESOLU">Résolu</option>
+          </select>
+
+          <input
+            type="text"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="onSearchChange($event)"
+            placeholder="Quartier, titre..."
+            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 w-48 sm:w-60" />
+        </div>
+      </div>
+
+      <!-- Grille Carte + Panneau Latéral -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Zone Carte -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="relative h-[440px] sm:h-[520px] w-full bg-[#0b2545]">
+            <div #fesMapContainer class="w-full h-full z-10"></div>
+
+            <!-- Fallback visuel si Leaflet n'est pas encore installé -->
+            <div
+              *ngIf="!mapReady()"
+              class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-white bg-gradient-to-br from-[#061529] via-[#0b2545] to-[#133b6b] space-y-3">
+              <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">
+                Fès · 34.0331° N, 5.0003° W
+              </span>
+              <h2 class="text-xl font-extrabold">Carte de Fès prête pour Leaflet</h2>
+              <p class="text-xs text-slate-300 max-w-md">
+                Installe <code class="px-1.5 py-0.5 rounded bg-white/10">leaflet</code> et <code class="px-1.5 py-0.5 rounded bg-white/10">@types/leaflet</code> pour afficher les tuiles cartographiques interactives, ou sélectionne un point ci-contre.
+              </p>
+            </div>
+          </div>
+
+          <!-- Légende -->
+          <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                <span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span>
+                Nouveau
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+                En intervention
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                Résolu
+              </span>
+            </div>
+            <span class="text-slate-500 font-medium">
+              {{ filteredPoints().length }} point(s) affiché(s)
+            </span>
+          </div>
+        </div>
+
+        <!-- Colonne droite : Détail + Liste des points -->
+        <div class="lg:col-span-4 space-y-4">
+          <!-- Point sélectionné -->
+          <div
+            *ngIf="selectedPoint() as pt"
+            class="bg-[#0b2545] text-white rounded-2xl p-5 shadow-md space-y-3 border border-amber-400/30">
+            <div class="flex items-start justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">
+                {{ pt.category }} · {{ statusLabel(pt.status) }}
+              </span>
+              <button
+                type="button"
+                (click)="selectedPoint.set(null)"
+                class="text-slate-300 hover:text-white text-xs font-bold cursor-pointer">
+                ✕
+              </button>
+            </div>
+            <h2 class="text-base font-extrabold leading-snug">{{ pt.title }}</h2>
+            <p class="text-xs text-amber-200 font-medium">{{ pt.district }} · {{ pt.updatedAt }}</p>
+            <p class="text-xs text-slate-200 leading-relaxed">{{ pt.description }}</p>
+          </div>
+
+          <!-- Liste filtrée -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3 max-h-[520px] overflow-y-auto">
+            <h2 class="text-sm font-extrabold text-[#0b2545]">
+              Points de suivi à Fès ({{ filteredPoints().length }})
+            </h2>
+
+            <div *ngIf="filteredPoints().length > 0; else noPoints" class="space-y-2.5">
+              <button
+                *ngFor="let pt of filteredPoints()"
+                type="button"
+                (click)="focusPoint(pt)"
+                [class]="selectedPoint()?.id === pt.id
+                  ? 'w-full text-left p-3.5 rounded-xl border border-amber-400 bg-amber-50/50 transition cursor-pointer'
+                  : 'w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-[#0b2545]/40 bg-[#f8fafc] transition cursor-pointer'">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[11px] font-bold text-[#0b2545]">{{ pt.category }}</span>
+                  <span
+                    [class]="pt.status === 'RESOLU'
+                      ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800'
+                      : pt.status === 'EN_COURS'
+                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900'
+                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-900'">
+                    {{ statusLabel(pt.status) }}
+                  </span>
+                </div>
+                <p class="text-xs font-extrabold text-slate-900">{{ pt.title }}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">{{ pt.district }} · {{ pt.updatedAt }}</p>
+              </button>
+            </div>
+
+            <ng-template #noPoints>
+              <p class="text-xs text-slate-500 py-6 text-center">
+                Aucun point ne correspond aux filtres sélectionnés.
+              </p>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <app-footer></app-footer>
+</div>

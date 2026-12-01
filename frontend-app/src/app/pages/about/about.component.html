@@ -1,0 +1,139 @@
+<div class="min-h-screen flex flex-col bg-[#f4f6f9] text-slate-900">
+  <app-navbar></app-navbar>
+
+  <main class="flex-1">
+    <!-- EN-TÊTE ÉDITORIAL À PROPOS -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#061529] via-[#0b2545] to-[#123763] text-white">
+      <div
+        class="about-bg-layer absolute inset-0 bg-cover bg-center opacity-25"
+        style="background-image: url('/about.png');"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#061529]/95 via-[#0b2545]/85 to-[#061529]/75"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+        <div class="max-w-3xl space-y-4 animate-fade-in">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-amber-400/30 text-xs font-bold text-amber-300">
+            <span>🏛️</span>
+            <span>Fès Smart City · Identité &amp; Mission</span>
+          </span>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">
+            À propos de <span class="text-amber-400">Mdinty Fès</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-200 leading-relaxed">
+            Innover pour connecter, connecter pour préserver. Mdinty rapproche les habitants de Fès et les services publics grâce à un suivi clair, collaboratif et augmenté par l’IA.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 CARTES PILIERS (INSPIRÉES DE LA MAQUETTE) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Fondamentaux</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0b2545] mt-1">
+            Les 4 piliers de la plateforme
+          </h2>
+        </div>
+        <a
+          routerLink="/carte-fes"
+          class="px-4 py-2.5 rounded-xl bg-[#0b2545] hover:bg-[#163a66] text-white text-xs font-bold transition">
+          Voir la carte de Fès →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        <article
+          *ngFor="let pillar of pillars"
+          class="pillar-card rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs flex flex-col justify-between">
+          <div>
+            <div
+              [class]="pillar.accent === 'navy'
+                ? 'bg-[#0b2545] text-white p-5'
+                : pillar.accent === 'amber'
+                  ? 'bg-amber-400 text-slate-950 p-5'
+                  : pillar.accent === 'blue'
+                    ? 'bg-[#17467a] text-white p-5'
+                    : 'bg-emerald-600 text-white p-5'">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-85">
+                {{ pillar.badge }}
+              </span>
+              <h3 class="text-xl font-extrabold mt-1">{{ pillar.title }}</h3>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {{ pillar.summary }}
+              </p>
+
+              <ul class="space-y-2 text-xs text-slate-700 border-t border-slate-100 pt-3">
+                <li *ngFor="let pt of pillar.points" class="flex items-start gap-2">
+                  <span class="text-amber-500 font-bold mt-0.5">•</span>
+                  <span>{{ pt }}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- COMMENT COLLABORENT LES ACTEURS -->
+    <section class="bg-white border-y border-slate-200 py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="max-w-2xl space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Chaîne opérationnelle</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0b2545]">
+            Chaque rôle a un espace dédié et complémentaire
+          </h2>
+          <p class="text-sm text-slate-600">
+            Une organisation pensée pour éviter les pertes d’information entre le terrain, la supervision et les citoyens.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div
+            *ngFor="let item of rolesOverview; let idx = index"
+            class="rounded-2xl border border-slate-200 bg-[#f8fafc] p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-600">0{{ idx + 1 }}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0b2545] text-white">
+                {{ item.role }}
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              {{ item.description }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="rounded-3xl bg-[#0b2545] text-white p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-1.5">
+          <h2 class="text-xl sm:text-2xl font-extrabold">Participez dès maintenant à la dynamique de Fès</h2>
+          <p class="text-xs sm:text-sm text-slate-300">
+            Consultez les actualités de la ville ou connectez-vous à votre espace.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <a
+            routerLink="/blog"
+            class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold border border-white/20 transition">
+            Actualités &amp; Blog
+          </a>
+          <a
+            routerLink="/login"
+            class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition">
+            Se connecter
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <app-footer></app-footer>
+</div>

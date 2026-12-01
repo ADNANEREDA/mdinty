@@ -1,0 +1,149 @@
+<header class="bg-[#0b2545]/95 backdrop-blur-md text-white sticky top-0 z-50 border-b border-slate-800/80 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-20 gap-4">
+      <!-- Identité Mdinty Fès -->
+      <a
+        routerLink="/"
+        (click)="closeMenu()"
+        class="flex items-center gap-3 group shrink-0">
+        <img
+          src="/logo.png"
+          alt="Mdinty Fès"
+          class="w-11 h-11 rounded-xl bg-white p-1 object-contain transition-transform group-hover:scale-105" />
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-lg sm:text-xl tracking-tight text-white">MDINTY</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-400 text-slate-950">
+              Fès Smart City
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300 hidden sm:block">
+            Citoyens · Services · Intelligence Urbaine
+          </p>
+        </div>
+      </a>
+
+      <!-- Navigation Desktop -->
+      <nav class="hidden lg:flex items-center gap-1">
+        <a
+          routerLink="/"
+          routerLinkActive="bg-white/10 text-amber-300 font-bold"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-white/5 transition">
+          Accueil
+        </a>
+        <a
+          routerLink="/a-propos"
+          routerLinkActive="bg-white/10 text-amber-300 font-bold"
+          class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-white/5 transition">
+          À propos
+        </a>
+        <a
+          routerLink="/blog"
+          routerLinkActive="bg-white/10 text-amber-300 font-bold"
+          class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-white/5 transition">
+          Actualités &amp; Blog
+        </a>
+        <a
+          routerLink="/carte-fes"
+          routerLinkActive="bg-white/10 text-amber-300 font-bold"
+          class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-white/5 transition">
+          Carte Live
+        </a>
+      </nav>
+
+      <!-- Actions Desktop -->
+      <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+        <ng-container *ngIf="!isLoggedIn; else loggedInBlock">
+          <a
+            routerLink="/login"
+            class="px-4 py-2.5 rounded-xl text-xs font-bold text-white hover:bg-slate-800 border border-slate-700 transition">
+            Connexion
+          </a>
+          <a
+            routerLink="/register"
+            class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition shadow-sm">
+            Créer un compte
+          </a>
+        </ng-container>
+
+        <ng-template #loggedInBlock>
+          <button
+            type="button"
+            (click)="goToDashboard()"
+            class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition cursor-pointer">
+            Mon Espace · {{ userName }}
+          </button>
+        </ng-template>
+      </div>
+
+      <!-- Bouton Burger Mobile -->
+      <button
+        type="button"
+        (click)="toggleMenu()"
+        aria-label="Ouvrir ou fermer le menu"
+        class="lg:hidden p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 hover:text-white transition cursor-pointer">
+        <svg *ngIf="!mobileMenuOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg *ngIf="mobileMenuOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu Mobile -->
+  <div *ngIf="mobileMenuOpen" class="lg:hidden bg-[#081b33] border-t border-slate-800 px-4 py-4 space-y-2">
+    <a
+      routerLink="/"
+      (click)="closeMenu()"
+      class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">
+      Accueil
+    </a>
+    <a
+      routerLink="/a-propos"
+      (click)="closeMenu()"
+      class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">
+      À propos
+    </a>
+    <a
+      routerLink="/blog"
+      (click)="closeMenu()"
+      class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">
+      Actualités &amp; Blog
+    </a>
+    <a
+      routerLink="/carte-fes"
+      (click)="closeMenu()"
+      class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">
+      Carte Live
+    </a>
+
+    <div class="pt-3 border-t border-slate-800 flex flex-col gap-2">
+      <ng-container *ngIf="!isLoggedIn; else mobileLoggedInBlock">
+        <a
+          routerLink="/login"
+          (click)="closeMenu()"
+          class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-center text-xs font-bold text-white border border-slate-700">
+          Connexion
+        </a>
+        <a
+          routerLink="/register"
+          (click)="closeMenu()"
+          class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-center text-xs font-extrabold text-slate-950">
+          Créer un compte
+        </a>
+      </ng-container>
+
+      <ng-template #mobileLoggedInBlock>
+        <button
+          type="button"
+          (click)="goToDashboard()"
+          class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-center text-xs font-extrabold text-slate-950 cursor-pointer">
+          Mon Espace · {{ userName }}
+        </button>
+      </ng-template>
+    </div>
+  </div>
+</header>

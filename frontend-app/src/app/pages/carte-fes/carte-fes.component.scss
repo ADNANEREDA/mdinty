@@ -1,0 +1,15 @@
+:host ::ng-deep .leaflet-container {
+  font-family: inherit;
+  background: #081b33;
+}
+:host {
+  display: block;
+}
+
+:host ::ng-deep .leaflet-container {
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+  background: #081b33;
+  z-index: 1;
+}

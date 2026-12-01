@@ -22,3 +22,33 @@ __pycache__/
 # Docker (Bases de données locales)
 infrastructure/mdinty_pgdata/
 infrastructure/mdinty_miniodata/
+(.venv) PS C:\Workspace\mdinty> git status
+On branch feat/ai-proposal-rag-ranking
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   ai-service/main.py
+        modified:   backend-core/src/main/java/ma/mdinty/backend_core/controller/ProposalController.java
+        modified:   backend-core/src/main/java/ma/mdinty/backend_core/entity/Proposal.java
+        modified:   frontend-app/src/app/chef/dashboard/chef.model.ts
+        modified:   frontend-app/src/app/chef/dashboard/chef.service.ts
+        modified:   frontend-app/src/app/chef/dashboard/dashboard.html
+        modified:   frontend-app/src/app/chef/dashboard/dashboard.ts
+        modified:   frontend-app/src/app/citizen/dashboard/dashboard.html
+        modified:   frontend-app/src/app/citizen/dashboard/dashboard.ts
+        modified:   frontend-app/src/app/citizen/dashboard/proposal.service.ts
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        ai-service/.venv/
+        ai-service/celery_worker.py
+        ai-service/evaluate_system.py
+        ai-service/proposal_engine.py
+        ai-service/proposal_rag.py
+        ai-service/test_async_jobs.py
+        backend-core/src/main/java/ma/mdinty/backend_core/service/ProposalRankingService.java
+
+no changes added to commit (use "git add" and/or "git commit -a")
+(.venv) PS C:\Workspace\mdinty> 
+# Python virtual environments
+**/.venv/

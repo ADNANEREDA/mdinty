@@ -1,0 +1,57 @@
+<footer class="bg-[#061529] text-slate-300 border-t border-slate-800/90 mt-auto">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-800/80">
+      <!-- Marque -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-3">
+          <img
+            src="/logo.png"
+            alt="Mdinty Fès"
+            class="w-10 h-10 rounded-xl bg-white p-1 object-contain" />
+          <div>
+            <span class="font-extrabold text-base text-white tracking-tight">MDINTY</span>
+            <span class="block text-[11px] text-amber-400 font-semibold">Fès Smart City</span>
+          </div>
+        </div>
+        <p class="text-xs leading-relaxed text-slate-400">
+          Plateforme collaborative reliant les citoyens de Fès, les responsables de services et les équipes terrain avec l'appui de l'intelligence artificielle.
+        </p>
+      </div>
+
+      <!-- Navigation -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white">Navigation</h3>
+        <ul class="space-y-2 text-xs text-slate-400">
+          <li><a routerLink="/" class="hover:text-amber-300 transition">Accueil</a></li>
+          <li><a routerLink="/a-propos" class="hover:text-amber-300 transition">À propos du projet</a></li>
+          <li><a routerLink="/blog" class="hover:text-amber-300 transition">Actualités &amp; Blog</a></li>
+          <li><a routerLink="/carte-fes" class="hover:text-amber-300 transition">Carte Live de Fès</a></li>
+        </ul>
+      </div>
+
+      <!-- Accès & Services -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white">Portail &amp; Urgences</h3>
+        <ul class="space-y-2 text-xs text-slate-400">
+          <li><a routerLink="/login" class="hover:text-amber-300 transition">Connexion espaces métiers</a></li>
+          <li><a routerLink="/register" class="hover:text-amber-300 transition">Inscription citoyenne</a></li>
+          <li><span class="text-slate-300 font-medium">15</span> · Protection Civile</li>
+          <li><span class="text-slate-300 font-medium">19 / 112</span> · Sûreté Nationale</li>
+        </ul>
+      </div>
+
+      <!-- IA & Transparence -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white">Smart City &amp; IA</h3>
+        <p class="text-xs leading-relaxed text-slate-400">
+          Classification intelligente des signalements, suivi des interventions terrain et publication transparente des avancées urbaines à Fès.
+        </p>
+      </div>
+    </div>
+
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <p>© {{ currentYear }} MDINTY · Fès Smart City. Tous droits réservés.</p>
+      <p class="text-slate-500">Conçu pour la modernisation urbaine de Fès</p>
+    </div>
+  </div>
+</footer>

@@ -51,7 +51,7 @@ export class Login {
 
         switch (user.role) {
           case 'ADMIN':
-            alert(`Bienvenue Admin ${user.prenom} ${user.nom} !`);
+            this.router.navigate(['/admin/dashboard']);
             break;
           case 'CHEF_SERVICE':
             this.router.navigate(['/chef/dashboard']);

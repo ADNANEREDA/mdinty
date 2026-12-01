@@ -1,0 +1,92 @@
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slowPan {
+  0%, 100% {
+    transform: scale(1.05) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.22;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.12);
+  }
+}
+
+.hero-bg-image {
+  animation: slowPan 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-glow-orb {
+  position: absolute;
+  top: 12%;
+  right: 8%;
+  width: 340px;
+  height: 340px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, rgba(245, 158, 11, 0) 70%);
+  pointer-events: none;
+  animation: glowPulse 6s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-stat-card {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+.hero-stat-card:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.hero-stat-card:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+.hover-scale {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px -12px rgba(11, 37, 69, 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg-image,
+  .hero-glow-orb,
+  .animate-fade-in-up,
+  .hero-stat-card,
+  .hover-scale {
+    animation: none !important;
+    transition: none !important;
+  }
+}

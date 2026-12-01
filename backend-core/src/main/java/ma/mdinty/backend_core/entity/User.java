@@ -34,6 +34,9 @@ public class User {
     @Column(name = "service_name")
     private String serviceName;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default true")
+    private Boolean enabled = true;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -48,6 +51,17 @@ public class User {
         this.password = password;
         this.role = role;
         this.serviceName = serviceName;
+        this.enabled = true;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        if (enabled == null) {
+            enabled = true;
+        }
     }
 
     // Getters et Setters
@@ -74,6 +88,9 @@ public class User {
 
     public String getServiceName() { return serviceName; }
     public void setServiceName(String serviceName) { this.serviceName = serviceName; }
+
+    public Boolean getEnabled() { return enabled; }
+    public void setEnabled(Boolean enabled) { this.enabled = enabled; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

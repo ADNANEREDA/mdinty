@@ -1,0 +1,153 @@
+<div class="min-h-screen flex flex-col bg-[#f4f6f9] text-slate-900">
+  <app-navbar></app-navbar>
+
+  <main class="flex-1">
+    <!-- HERO SECTION PLEIN FOND AVEC IMAGE DE FÈS -->
+    <section class="relative overflow-hidden bg-[#061529] text-white min-h-[580px] flex items-center">
+      <!-- Image en arrière-plan -->
+      <div
+        class="hero-bg-image absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 opacity-45"
+        style="background-image: url('/hero-fes.png');"></div>
+
+      <!-- Voile dégradé pour garantir la lisibilité du texte -->
+      <div
+        class="absolute inset-0 bg-gradient-to-r from-[#061529]/95 via-[#0b2545]/80 to-[#061529]/65"></div>
+
+      <!-- Lueur dorée animée -->
+      <div class="hero-glow-orb"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+        <div class="max-w-3xl space-y-6 animate-fade-in-up">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-amber-400/30 text-xs font-semibold text-amber-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>Plateforme Citoyenne &amp; Smart City · Fès</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12]">
+            Ensemble, faisons rayonner <span class="text-amber-400">Fès</span> au quotidien.
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+            « 7it Fès testahl ma7sen, w daba Mdintek bin ydik. » Signalez les incidents urbains, proposez vos idées et suivez en toute transparence l’action des services de la ville.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a
+              routerLink="/login"
+              class="px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-amber-400/25 hover:-translate-y-0.5">
+              Signaler un incident
+            </a>
+            <a
+              routerLink="/carte-fes"
+              class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur-sm text-white font-bold text-sm border border-white/20 transition hover:-translate-y-0.5">
+              Explorer la carte de Fès
+            </a>
+          </div>
+
+          <!-- Indicateurs clés en bas du Hero -->
+          <div class="grid grid-cols-3 gap-4 sm:gap-6 pt-8 mt-4 border-t border-white/15 max-w-xl">
+            <div class="hero-stat-card p-3 rounded-2xl bg-slate-950/45 backdrop-blur-xs border border-white/10">
+              <p class="text-2xl font-extrabold text-amber-400">24/7</p>
+              <p class="text-xs text-slate-300">Suivi citoyen</p>
+            </div>
+            <div class="hero-stat-card p-3 rounded-2xl bg-slate-950/45 backdrop-blur-xs border border-white/10">
+              <p class="text-2xl font-extrabold text-emerald-400">IA</p>
+              <p class="text-xs text-slate-300">Orientation rapide</p>
+            </div>
+            <div class="hero-stat-card p-3 rounded-2xl bg-slate-950/45 backdrop-blur-xs border border-white/10">
+              <p class="text-2xl font-extrabold text-white">100%</p>
+              <p class="text-xs text-slate-300">Transparence</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 PILIERS DE MDINTY -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Comment Mdinty transforme la ville</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0b2545]">Une gouvernance urbaine plus proche et réactive</h2>
+        <p class="text-sm text-slate-600">
+          Chaque signalement et chaque idée citoyenne suit un circuit clair, mesuré et transparent.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div
+          *ngFor="let item of highlights"
+          class="hover-scale bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#0b2545] text-white flex items-center justify-center text-xl">
+            {{ item.icon }}
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">{{ item.title }}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">{{ item.description }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- APERÇU ACTUALITÉS & PROJETS -->
+    <section class="bg-white border-y border-slate-200 py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Journal citoyen</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0b2545] mt-1">Dernières actions &amp; projets à Fès</h2>
+          </div>
+          <a
+            routerLink="/blog"
+            class="px-4 py-2.5 rounded-xl bg-[#0b2545] hover:bg-[#163a66] text-white text-xs font-bold transition">
+            Voir tout le blog →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article
+            *ngFor="let post of featuredNews"
+            class="hover-scale rounded-2xl border border-slate-200 bg-[#f8fafc] p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">
+                  {{ post.category }}
+                </span>
+                <span class="text-[11px] text-slate-500">{{ post.district }}</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base leading-snug">{{ post.title }}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">{{ post.summary }}</p>
+            </div>
+
+            <a routerLink="/blog" class="text-xs font-bold text-[#0b2545] hover:text-amber-600 transition">
+              Lire les actualités →
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANNIÈRE APPEL À L'ACTION -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="rounded-3xl bg-[#0b2545] text-white p-8 sm:p-12 flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div class="space-y-3 max-w-2xl">
+          <h2 class="text-2xl sm:text-3xl font-extrabold">Prêt à contribuer à l’amélioration de votre quartier ?</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Créez votre compte citoyen en moins d’une minute pour signaler une anomalie, suivre sa résolution ou soumettre un projet d’intérêt général à Fès.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <a
+            routerLink="/register"
+            class="px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition">
+            Créer un compte citoyen
+          </a>
+          <a
+            routerLink="/a-propos"
+            class="px-6 py-3.5 rounded-xl border border-slate-600 hover:bg-slate-800 text-white font-bold text-sm transition">
+            En savoir plus
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <app-footer></app-footer>
+</div>
