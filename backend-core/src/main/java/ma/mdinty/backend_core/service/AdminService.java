@@ -1,4 +1,4 @@
-﻿package ma.mdinty.backend_core.service;
+package ma.mdinty.backend_core.service;
 
 import ma.mdinty.backend_core.entity.AuditLog;
 import ma.mdinty.backend_core.entity.BlogPost;

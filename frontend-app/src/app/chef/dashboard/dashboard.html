@@ -1,16 +1,253 @@
-<header class="sticky top-0 z-40 w-full bg-white border-b border-slate-200/80 font-sans">
-  <div class="min-h-16 px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+<style>
+  /* ============================================================
+     MDINTY · FÈS SMART CITY — Espace Chef de Service
+     Thème Zellige Fassi + Photo Fès + Animations
+     Palette Fès : Bleu céramique #0c4a6e · Ambre/Ksar #d97706 · Vert jardin #15803d
+     ============================================================ */
+
+  /* --- Arrière-plan : Photo de Fès + Zellige Fassi --- */
+  .fes-city-bg {
+  background-color: #f4f1ea;
+  background-image:
+    linear-gradient(rgba(244, 241, 234, 0.20), rgba(244, 241, 234, 0.25)),
+    radial-gradient(circle at 25% 25%, rgba(12, 74, 110, 0.07) 0 2px, transparent 2px),
+    radial-gradient(circle at 75% 75%, rgba(217, 119, 6, 0.07) 0 2px, transparent 2px),
+    linear-gradient(135deg, rgba(12, 74, 110, 0.05) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(12, 74, 110, 0.05) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(217, 119, 6, 0.05) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(21, 128, 61, 0.05) 25%, transparent 25%),
+    url('/fes.png');
+    background-size:
+      auto,
+      48px 48px,
+      48px 48px,
+      96px 96px,
+      96px 96px,
+      96px 96px,
+      96px 96px,
+      cover;
+    background-position:
+      0 0,
+      0 0,
+      24px 24px,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      center 30%;
+    background-attachment: fixed;
+  }
+
+  /* --- Animations globales --- */
+  @keyframes fadeSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fadeSlideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes popIn {
+    0% {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    70% {
+      transform: scale(1.02);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes pulseDot {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45);
+    }
+    50% {
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+  }
+  @keyframes shine {
+    0% {
+      transform: translateX(-120%) skewX(-18deg);
+    }
+    100% {
+      transform: translateX(260%) skewX(-18deg);
+    }
+  }
+  @keyframes floatY {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes modalIn {
+    from {
+      opacity: 0;
+      transform: translateY(28px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes barGrow {
+    from {
+      width: 0;
+    }
+  }
+
+  .chef-toast-anim {
+    animation: fadeSlideDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .chef-card-anim {
+    animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .anim-pop {
+    animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .modal-anim {
+    animation: modalIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .bar-anim {
+    animation: barGrow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .stagger-1 {
+    animation-delay: 0.04s;
+  }
+  .stagger-2 {
+    animation-delay: 0.1s;
+  }
+  .stagger-3 {
+    animation-delay: 0.16s;
+  }
+  .stagger-4 {
+    animation-delay: 0.22s;
+  }
+  .stagger-5 {
+    animation-delay: 0.28s;
+  }
+  .stagger-6 {
+    animation-delay: 0.34s;
+  }
+
+  /* --- Effet verre (glassmorphism) --- */
+  .fes-glass {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* --- Survol carte : élévation douce --- */
+  .lift {
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s ease;
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 16px 34px -14px rgba(12, 74, 110, 0.28),
+      0 4px 12px -6px rgba(12, 74, 110, 0.12);
+  }
+
+  /* --- Bouton avec reflet (shine) --- */
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shine::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  .btn-shine:hover::after {
+    animation: shine 0.9s ease forwards;
+  }
+
+  /* --- Logo flottant --- */
+  .logo-float {
+    animation: floatY 5s ease-in-out infinite;
+  }
+
+  /* --- Scrollbar personnalisée --- */
+  .fes-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .fes-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .fes-scroll::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #0c4a6e, #15803d);
+    border-radius: 99px;
+  }
+
+  /* --- Inputs : focus animé --- */
+  .fes-input {
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease,
+      background 0.25s ease;
+  }
+  .fes-input:focus {
+    box-shadow: 0 0 0 3px rgba(12, 74, 110, 0.12);
+  }
+
+  /* --- Texte dégradé identité --- */
+  .fes-text-gradient {
+    background: linear-gradient(90deg, #0c4a6e, #155e75, #15803d);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+</style>
+
+<header
+  class="sticky top-0 z-40 w-full fes-glass border-b border-slate-200/70 font-sans shadow-[0_4px_24px_-12px_rgba(12,74,110,.25)] chef-card-anim"
+>
+  <div
+    class="min-h-16 px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-4"
+  >
     <div class="flex items-center gap-2 sm:gap-4 shrink-0">
       <div class="flex items-center gap-2 sm:gap-2.5">
         <img
           src="logo.png"
           alt="Mdinty"
-          class="w-10 h-10 sm:w-14 sm:h-14 object-contain rounded-lg"
-          onerror="this.style.display='none'"
+          class="logo-float w-10 h-10 sm:w-14 sm:h-14 object-contain rounded-lg drop-shadow-sm"
+          onerror="this.style.display = 'none'"
         />
         <div class="leading-none">
-          <span class="font-heading font-bold text-base sm:text-xl text-brand tracking-tight block">Mdinty</span>
-          <span class="text-[8px] sm:text-[9px] font-bold tracking-[0.18em] text-accent uppercase">Fès Smart City</span>
+          <span
+            class="font-heading font-bold text-base sm:text-xl fes-text-gradient tracking-tight block"
+            >Mdinty</span
+          >
+          <span
+            class="text-[8px] sm:text-[9px] font-bold tracking-[0.18em] text-amber-600 uppercase"
+            >Fès Smart City</span
+          >
         </div>
       </div>
 
@@ -21,18 +258,22 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <span class="px-3.5 py-1.5 rounded-xl bg-sky-50 text-brand border border-sky-100 text-xs font-semibold">
+      <span
+        class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-50 to-amber-50/70 text-[#0c4a6e] border border-sky-100 text-xs font-semibold shadow-xs anim-pop"
+      >
         {{ serviceConfig[chefServiceKey()].label }}
       </span>
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
       <div class="flex items-center gap-2 pl-2 sm:pl-3 border-l border-slate-200">
-        <div class="w-8 h-8 rounded-full bg-brand text-white font-heading font-semibold text-xs flex items-center justify-center ring-2 ring-accent/30">
+        <div
+          class="w-8 h-8 rounded-full bg-gradient-to-br from-[#0c4a6e] to-[#15803d] text-white font-heading font-semibold text-xs flex items-center justify-center ring-2 ring-amber-500/30 shadow-md"
+        >
           {{ getUserInitials() }}
         </div>
         <div class="hidden sm:block leading-tight">
-          <span class="text-sm font-medium text-brand block">
+          <span class="text-sm font-medium text-[#0c4a6e] block">
             {{ currentUser().prenom || 'Chef' }} {{ currentUser().nom || 'Service' }}
           </span>
           <span class="text-[10px] text-slate-500 block">
@@ -43,25 +284,31 @@
       <button
         type="button"
         (click)="logout()"
-        class="px-2.5 py-1.5 sm:px-3 rounded-lg text-xs font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all whitespace-nowrap cursor-pointer"
+        class="px-2.5 py-1.5 sm:px-3 rounded-lg text-xs font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all hover:scale-[1.03] whitespace-nowrap cursor-pointer"
       >
         Déconnexion
       </button>
     </div>
   </div>
-  <div class="h-[3px] w-full bg-[repeating-linear-gradient(90deg,#0c4a6e_0px,#0c4a6e_24px,#d97706_24px,#d97706_48px,#15803d_48px,#15803d_72px)] opacity-85"></div>
+  <div
+    class="h-[3px] w-full bg-[repeating-linear-gradient(90deg,#0c4a6e_0px,#0c4a6e_24px,#d97706_24px,#d97706_48px,#15803d_48px,#15803d_72px)] opacity-85"
+  ></div>
 </header>
 
 <!-- Notification animée -->
 @if (toast(); as t) {
   <div class="fixed top-20 right-4 sm:right-6 z-50 chef-toast-anim">
     <div
-      [class]="t.type === 'success'
-        ? 'bg-emerald-600 text-white border-emerald-500'
-        : 'bg-brand text-white border-sky-800'"
-      class="px-4 py-2.5 rounded-2xl shadow-lg border flex items-center gap-2.5 text-xs font-semibold"
+      [class]="
+        t.type === 'success'
+          ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 border-emerald-400/50'
+          : 'bg-gradient-to-r from-[#0c4a6e] to-[#155e75] border-sky-700/50'
+      "
+      class="px-4 py-2.5 rounded-2xl shadow-xl border flex items-center gap-2.5 text-xs font-semibold text-white"
     >
-      <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px]">
+      <span
+        class="w-5 h-5 rounded-full bg-white/25 flex items-center justify-center text-[11px] anim-pop"
+      >
         {{ t.type === 'success' ? '✓' : 'i' }}
       </span>
       <span>{{ t.message }}</span>
@@ -69,16 +316,21 @@
   </div>
 }
 
-<main class="min-h-[calc(100vh-4.25rem)] bg-surface py-8 px-4 sm:px-6 font-sans">
+<main class="min-h-[calc(100vh-4.25rem)] fes-city-bg py-8 px-4 sm:px-6 font-sans">
   <div class="max-w-6xl mx-auto space-y-6">
-
     <!-- En-tête du service + Informations du Chef -->
     <div class="flex flex-wrap items-center justify-between gap-4 chef-card-anim">
       <div>
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-success text-[10px] font-bold uppercase tracking-wider">
-          <span class="w-1.5 h-1.5 rounded-full bg-success"></span> Espace Chef de Service
+        <span
+          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-50 to-emerald-100/60 text-emerald-700 text-[10px] font-bold uppercase tracking-wider border border-emerald-100 shadow-xs"
+        >
+          <span
+            class="w-1.5 h-1.5 rounded-full bg-emerald-500"
+            style="animation: pulseDot 2.2s ease-in-out infinite"
+          ></span>
+          Espace Chef de Service
         </span>
-        <h1 class="font-heading text-2xl font-bold text-brand mt-1">
+        <h1 class="font-heading text-2xl font-bold fes-text-gradient mt-1">
           {{ serviceConfig[chefServiceKey()].label }}
         </h1>
         <p class="text-xs text-slate-500 mt-0.5">
@@ -86,13 +338,24 @@
         </p>
       </div>
 
-      <div class="bg-white rounded-2xl px-4 py-3 border border-slate-100 shadow-sm text-xs flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-sky-50 text-brand font-heading font-bold flex items-center justify-center">
+      <div
+        class="fes-glass lift anim-pop stagger-2 rounded-2xl px-4 py-3 border border-slate-100 shadow-sm text-xs flex items-center gap-3"
+      >
+        <div
+          class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-50 to-amber-50/60 text-[#0c4a6e] font-heading font-bold flex items-center justify-center shadow-xs"
+        >
           {{ getUserInitials() }}
         </div>
         <div>
-          <div class="font-bold text-brand">{{ currentUser().prenom }} {{ currentUser().nom }}</div>
-          <div class="text-slate-500">Responsable · <span class="text-brand font-semibold">{{ serviceConfig[chefServiceKey()].badge }}</span></div>
+          <div class="font-bold text-[#0c4a6e]">
+            {{ currentUser().prenom }} {{ currentUser().nom }}
+          </div>
+          <div class="text-slate-500">
+            Responsable ·
+            <span class="text-amber-700 font-semibold">{{
+              serviceConfig[chefServiceKey()].badge
+            }}</span>
+          </div>
           @if (currentUser().email) {
             <div class="text-[11px] text-slate-400">{{ currentUser().email }}</div>
           }
@@ -103,38 +366,76 @@
     <!-- Bandeau KPIs & Boîtes pour Incidents -->
     @if (chefServiceKey() !== 'PROPOSALS') {
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 chef-card-anim">
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
-          <div class="text-[11px] text-slate-500">Total service</div>
-          <div class="font-heading text-xl font-bold text-brand mt-0.5">{{ kpis().total }}</div>
+        <div
+          class="lift anim-pop stagger-1 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-slate-100 shadow-xs"
+        >
+          <div class="text-[11px] text-slate-500 font-semibold">Total service</div>
+          <div class="font-heading text-xl font-bold fes-text-gradient mt-0.5">
+            {{ kpis().total }}
+          </div>
+          <div class="h-0.5 mt-1.5 rounded-full bg-gradient-to-r from-[#0c4a6e] to-sky-300"></div>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-red-100 shadow-sm">
+        <div
+          class="lift anim-pop stagger-2 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-red-100 shadow-xs"
+        >
           <div class="text-[11px] text-red-600 font-semibold">Alertes Urgence / SLA</div>
           <div class="font-heading text-xl font-bold text-red-600 mt-0.5">{{ kpis().urgent }}</div>
+          <div class="h-0.5 mt-1.5 rounded-full bg-gradient-to-r from-red-500 to-red-200"></div>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
-          <div class="text-[11px] text-amber-700">En attente</div>
-          <div class="font-heading text-xl font-bold text-amber-600 mt-0.5">{{ kpis().pending }}</div>
+        <div
+          class="lift anim-pop stagger-3 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-amber-100 shadow-xs"
+        >
+          <div class="text-[11px] text-amber-700 font-semibold">En attente</div>
+          <div class="font-heading text-xl font-bold text-amber-600 mt-0.5">
+            {{ kpis().pending }}
+          </div>
+          <div class="h-0.5 mt-1.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-200"></div>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
-          <div class="text-[11px] text-sky-700">En cours</div>
-          <div class="font-heading text-xl font-bold text-sky-600 mt-0.5">{{ kpis().inProgress }}</div>
+        <div
+          class="lift anim-pop stagger-4 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-sky-100 shadow-xs"
+        >
+          <div class="text-[11px] text-sky-700 font-semibold">En cours</div>
+          <div class="font-heading text-xl font-bold text-sky-600 mt-0.5">
+            {{ kpis().inProgress }}
+          </div>
+          <div class="h-0.5 mt-1.5 rounded-full bg-gradient-to-r from-sky-500 to-sky-200"></div>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
-          <div class="text-[11px] text-emerald-700">Résolus ({{ kpis().resolutionRate }}%)</div>
-          <div class="font-heading text-xl font-bold text-emerald-600 mt-0.5">{{ kpis().resolved }}</div>
+        <div
+          class="lift anim-pop stagger-5 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-emerald-100 shadow-xs"
+        >
+          <div class="text-[11px] text-emerald-700 font-semibold">
+            Résolus ({{ kpis().resolutionRate }}%)
+          </div>
+          <div class="font-heading text-xl font-bold text-emerald-600 mt-0.5">
+            {{ kpis().resolved }}
+          </div>
+          <div
+            class="h-0.5 mt-1.5 rounded-full bg-gradient-to-r from-emerald-500 to-emerald-200"
+          ></div>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-sky-100 shadow-sm">
-          <div class="text-[11px] text-brand font-semibold">Délai moyen (MTTR)</div>
-          <div class="font-heading text-xl font-bold text-brand mt-0.5">{{ kpis().mttr }}</div>
+        <div
+          class="lift anim-pop stagger-6 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-sky-100 shadow-xs"
+        >
+          <div class="text-[11px] text-[#0c4a6e] font-semibold">Délai moyen (MTTR)</div>
+          <div class="font-heading text-xl font-bold text-[#0c4a6e] mt-0.5">{{ kpis().mttr }}</div>
+          <div
+            class="h-0.5 mt-1.5 rounded-full bg-gradient-to-r from-[#0c4a6e] to-emerald-300"
+          ></div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm chef-card-anim">
+      <div
+        class="fes-glass p-2 rounded-2xl border border-slate-200/70 shadow-[0_8px_20px_-12px_rgba(12,74,110,.3)] chef-card-anim flex flex-wrap items-center justify-between gap-2"
+      >
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
             (click)="queueTab.set('ACTIVE')"
-            [class]="queueTab() === 'ACTIVE' ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-50'"
+            [class]="
+              queueTab() === 'ACTIVE'
+                ? 'bg-gradient-to-r from-[#0c4a6e] to-[#155e75] text-white shadow-md'
+                : 'text-slate-600 hover:bg-slate-50'
+            "
             class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
           >
             À traiter ({{ activeServiceIncidents().length }})
@@ -143,7 +444,11 @@
           <button
             type="button"
             (click)="queueTab.set('TO_VERIFY')"
-            [class]="queueTab() === 'TO_VERIFY' ? 'bg-amber-500 text-white' : 'text-amber-800 bg-amber-50/70 hover:bg-amber-100'"
+            [class]="
+              queueTab() === 'TO_VERIFY'
+                ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-white shadow-md'
+                : 'text-amber-800 bg-amber-50/70 hover:bg-amber-100'
+            "
             class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
           >
             Boîte À vérifier ({{ toVerifyIncidents().length }})
@@ -152,7 +457,11 @@
           <button
             type="button"
             (click)="queueTab.set('SPAM')"
-            [class]="queueTab() === 'SPAM' ? 'bg-red-600 text-white' : 'text-red-700 bg-red-50/70 hover:bg-red-100'"
+            [class]="
+              queueTab() === 'SPAM'
+                ? 'bg-gradient-to-r from-red-600 to-red-500 text-white shadow-md'
+                : 'text-red-700 bg-red-50/70 hover:bg-red-100'
+            "
             class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
           >
             Boîte Spam ({{ spamIncidents().length }})
@@ -166,34 +475,60 @@
     } @else {
       <!-- Statistiques & Filtres par décision administrative (Propositions) -->
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 chef-card-anim">
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
-          <div class="text-[11px] text-slate-500">Total file</div>
-          <div class="font-heading text-xl font-bold text-brand mt-0.5">{{ proposalDecisionStats().total }}</div>
+        <div
+          class="lift anim-pop stagger-1 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-slate-100 shadow-xs"
+        >
+          <div class="text-[11px] text-slate-500 font-semibold">Total file</div>
+          <div class="font-heading text-xl font-bold fes-text-gradient mt-0.5">
+            {{ proposalDecisionStats().total }}
+          </div>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
+        <div
+          class="lift anim-pop stagger-2 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-slate-200 shadow-xs"
+        >
           <div class="text-[11px] text-slate-600 font-semibold">En examen</div>
-          <div class="font-heading text-xl font-bold text-slate-700 mt-0.5">{{ proposalDecisionStats().inReview }}</div>
+          <div class="font-heading text-xl font-bold text-slate-700 mt-0.5">
+            {{ proposalDecisionStats().inReview }}
+          </div>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm">
+        <div
+          class="lift anim-pop stagger-3 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-emerald-100 shadow-xs"
+        >
           <div class="text-[11px] text-emerald-700 font-semibold">Approuvées</div>
-          <div class="font-heading text-xl font-bold text-emerald-600 mt-0.5">{{ proposalDecisionStats().approved }}</div>
+          <div class="font-heading text-xl font-bold text-emerald-600 mt-0.5">
+            {{ proposalDecisionStats().approved }}
+          </div>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-sky-100 shadow-sm">
+        <div
+          class="lift anim-pop stagger-4 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-sky-100 shadow-xs"
+        >
           <div class="text-[11px] text-sky-700 font-semibold">Planifiées</div>
-          <div class="font-heading text-xl font-bold text-sky-600 mt-0.5">{{ proposalDecisionStats().planned }}</div>
+          <div class="font-heading text-xl font-bold text-sky-600 mt-0.5">
+            {{ proposalDecisionStats().planned }}
+          </div>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-rose-100 shadow-sm">
+        <div
+          class="lift anim-pop stagger-5 bg-white/90 backdrop-blur rounded-2xl p-3.5 border border-rose-100 shadow-xs"
+        >
           <div class="text-[11px] text-rose-700 font-semibold">Annulées</div>
-          <div class="font-heading text-xl font-bold text-rose-600 mt-0.5">{{ proposalDecisionStats().cancelled }}</div>
+          <div class="font-heading text-xl font-bold text-rose-600 mt-0.5">
+            {{ proposalDecisionStats().cancelled }}
+          </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm chef-card-anim">
+      <div
+        class="fes-glass p-2 rounded-2xl border border-slate-200/70 shadow-[0_8px_20px_-12px_rgba(12,74,110,.3)] chef-card-anim flex flex-wrap items-center justify-between gap-2"
+      >
         <div class="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             (click)="proposalDecisionFilter.set('ALL')"
-            [class]="proposalDecisionFilter() === 'ALL' ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-50'"
+            [class]="
+              proposalDecisionFilter() === 'ALL'
+                ? 'bg-gradient-to-r from-[#0c4a6e] to-[#15803d] text-white shadow-md'
+                : 'text-slate-600 hover:bg-slate-50'
+            "
             class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
           >
             Toutes ({{ proposalDecisionStats().total }})
@@ -201,7 +536,11 @@
           <button
             type="button"
             (click)="proposalDecisionFilter.set('EN_EXAMEN')"
-            [class]="proposalDecisionFilter() === 'EN_EXAMEN' ? 'bg-slate-700 text-white' : 'text-slate-600 bg-slate-50 hover:bg-slate-100'"
+            [class]="
+              proposalDecisionFilter() === 'EN_EXAMEN'
+                ? 'bg-gradient-to-r from-slate-700 to-slate-600 text-white shadow-md'
+                : 'text-slate-600 bg-slate-50 hover:bg-slate-100'
+            "
             class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
           >
             En examen ({{ proposalDecisionStats().inReview }})
@@ -209,7 +548,11 @@
           <button
             type="button"
             (click)="proposalDecisionFilter.set('APPROUVEE')"
-            [class]="proposalDecisionFilter() === 'APPROUVEE' ? 'bg-emerald-600 text-white' : 'text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100'"
+            [class]="
+              proposalDecisionFilter() === 'APPROUVEE'
+                ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-md'
+                : 'text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100'
+            "
             class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
           >
             Approuvées ({{ proposalDecisionStats().approved }})
@@ -217,7 +560,11 @@
           <button
             type="button"
             (click)="proposalDecisionFilter.set('PLANIFIEE')"
-            [class]="proposalDecisionFilter() === 'PLANIFIEE' ? 'bg-sky-600 text-white' : 'text-sky-700 bg-sky-50/70 hover:bg-sky-100'"
+            [class]="
+              proposalDecisionFilter() === 'PLANIFIEE'
+                ? 'bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md'
+                : 'text-sky-700 bg-sky-50/70 hover:bg-sky-100'
+            "
             class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
           >
             Planifiées ({{ proposalDecisionStats().planned }})
@@ -225,7 +572,11 @@
           <button
             type="button"
             (click)="proposalDecisionFilter.set('ANNULEE')"
-            [class]="proposalDecisionFilter() === 'ANNULEE' ? 'bg-rose-600 text-white' : 'text-rose-700 bg-rose-50/70 hover:bg-rose-100'"
+            [class]="
+              proposalDecisionFilter() === 'ANNULEE'
+                ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-md'
+                : 'text-rose-700 bg-rose-50/70 hover:bg-rose-100'
+            "
             class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
           >
             Annulées ({{ proposalDecisionStats().cancelled }})
@@ -245,16 +596,22 @@
           type="text"
           [ngModel]="searchQuery()"
           (ngModelChange)="searchQuery.set($event)"
-          placeholder="Rechercher par titre, quartier ou type..."
-          class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 focus:border-brand focus:outline-none shadow-sm"
+          placeholder=" Rechercher par titre, quartier ou type..."
+          class="fes-input w-full sm:w-64 px-3.5 py-2 rounded-xl bg-white/90 backdrop-blur border border-slate-200 text-xs text-slate-700 focus:border-[#0c4a6e] focus:outline-none shadow-sm"
         />
 
         @if (chefServiceKey() !== 'PROPOSALS') {
-          <div class="inline-flex rounded-xl bg-white border border-slate-200 p-0.5 shadow-sm">
+          <div
+            class="inline-flex rounded-xl bg-white/90 backdrop-blur border border-slate-200 p-0.5 shadow-sm"
+          >
             <button
               type="button"
               (click)="setViewMode('GRID')"
-              [class]="viewMode() === 'GRID' ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-50'"
+              [class]="
+                viewMode() === 'GRID'
+                  ? 'bg-gradient-to-r from-[#0c4a6e] to-[#155e75] text-white shadow-2xs'
+                  : 'text-slate-600 hover:bg-slate-50'
+              "
               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
             >
               Grille
@@ -262,7 +619,11 @@
             <button
               type="button"
               (click)="setViewMode('MAP')"
-              [class]="viewMode() === 'MAP' ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-50'"
+              [class]="
+                viewMode() === 'MAP'
+                  ? 'bg-gradient-to-r from-[#0c4a6e] to-[#155e75] text-white shadow-2xs'
+                  : 'text-slate-600 hover:bg-slate-50'
+              "
               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
             >
               Carte Fès
@@ -270,7 +631,11 @@
             <button
               type="button"
               (click)="setViewMode('STATS')"
-              [class]="viewMode() === 'STATS' ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-50'"
+              [class]="
+                viewMode() === 'STATS'
+                  ? 'bg-gradient-to-r from-[#0c4a6e] to-[#15803d] text-white shadow-2xs'
+                  : 'text-slate-600 hover:bg-slate-50'
+              "
               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
             >
               Statistiques
@@ -281,7 +646,7 @@
             <select
               [ngModel]="sortBy()"
               (ngModelChange)="sortBy.set($event)"
-              class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:border-brand focus:outline-none shadow-sm"
+              class="fes-input px-3 py-2 rounded-xl bg-white/90 backdrop-blur border border-slate-200 text-xs font-semibold text-slate-700 focus:border-[#0c4a6e] focus:outline-none shadow-sm"
             >
               <option value="URGENCY">Tri : Urgence & SLA</option>
               <option value="VOTES">Tri : Plus soutenus</option>
@@ -292,7 +657,7 @@
           <select
             [ngModel]="proposalSortMode()"
             (ngModelChange)="proposalSortMode.set($event)"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:border-brand focus:outline-none shadow-sm"
+            class="fes-input px-3 py-2 rounded-xl bg-white/90 backdrop-blur border border-slate-200 text-xs font-semibold text-slate-700 focus:border-[#0c4a6e] focus:outline-none shadow-sm"
           >
             <option value="RAG">Tri : Score RAG multi-critères</option>
             <option value="VOTES">Tri : Plus soutenus (votes)</option>
@@ -303,7 +668,7 @@
           type="button"
           (click)="refreshData()"
           [disabled]="loading()"
-          class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-brand shadow-sm transition-all active:scale-95 disabled:opacity-50 cursor-pointer shrink-0"
+          class="lift px-3.5 py-2 rounded-xl bg-white/90 backdrop-blur hover:bg-white border border-slate-200 text-xs font-semibold text-[#0c4a6e] shadow-sm transition-all active:scale-95 disabled:opacity-50 cursor-pointer shrink-0"
         >
           ↻ Actualiser
         </button>
@@ -314,7 +679,11 @@
           <button
             type="button"
             (click)="statusFilter.set('ALL')"
-            [class]="statusFilter() === 'ALL' ? 'bg-brand text-white' : 'bg-white text-slate-600'"
+            [class]="
+              statusFilter() === 'ALL'
+                ? 'bg-gradient-to-r from-[#0c4a6e] to-[#155e75] text-white shadow-md'
+                : 'bg-white/90 backdrop-blur text-slate-600'
+            "
             class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 transition-all cursor-pointer"
           >
             Tous ({{ kpis().total }})
@@ -322,7 +691,11 @@
           <button
             type="button"
             (click)="statusFilter.set('URGENT')"
-            [class]="statusFilter() === 'URGENT' ? 'bg-red-600 text-white' : 'bg-white text-red-600'"
+            [class]="
+              statusFilter() === 'URGENT'
+                ? 'bg-gradient-to-r from-red-600 to-red-500 text-white shadow-md'
+                : 'bg-white/90 backdrop-blur text-red-600'
+            "
             class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-red-200 transition-all cursor-pointer"
           >
             Urgents ({{ kpis().urgent }})
@@ -330,7 +703,11 @@
           <button
             type="button"
             (click)="statusFilter.set('EN_ATTENTE')"
-            [class]="statusFilter() === 'EN_ATTENTE' ? 'bg-amber-500 text-white' : 'bg-white text-slate-600'"
+            [class]="
+              statusFilter() === 'EN_ATTENTE'
+                ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-white shadow-md'
+                : 'bg-white/90 backdrop-blur text-slate-600'
+            "
             class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 transition-all cursor-pointer"
           >
             En attente ({{ kpis().pending }})
@@ -338,7 +715,11 @@
           <button
             type="button"
             (click)="statusFilter.set('EN_COURS')"
-            [class]="statusFilter() === 'EN_COURS' ? 'bg-sky-600 text-white' : 'bg-white text-slate-600'"
+            [class]="
+              statusFilter() === 'EN_COURS'
+                ? 'bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md'
+                : 'bg-white/90 backdrop-blur text-slate-600'
+            "
             class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 transition-all cursor-pointer"
           >
             En cours ({{ kpis().inProgress }})
@@ -346,7 +727,11 @@
           <button
             type="button"
             (click)="statusFilter.set('RESOLU')"
-            [class]="statusFilter() === 'RESOLU' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600'"
+            [class]="
+              statusFilter() === 'RESOLU'
+                ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-md'
+                : 'bg-white/90 backdrop-blur text-slate-600'
+            "
             class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 transition-all cursor-pointer"
           >
             Résolus ({{ kpis().resolved }})
@@ -358,36 +743,48 @@
     <!-- VUE STATISTIQUES PAR QUARTIERS DE FÈS -->
     @if (chefServiceKey() !== 'PROPOSALS' && viewMode() === 'STATS') {
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 chef-card-anim">
-        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-4">
+        <div
+          class="lg:col-span-2 bg-white/90 backdrop-blur rounded-2xl p-6 border border-slate-100 shadow-[0_10px_30px_-18px_rgba(12,74,110,.3)] space-y-4"
+        >
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="font-heading text-base font-bold text-brand">Répartition par quartier de Fès</h2>
-              <p class="text-xs text-slate-500">Concentration des signalements et avancement des résolutions</p>
+              <h2 class="font-heading text-base font-bold fes-text-gradient">
+                Répartition par quartier de Fès
+              </h2>
+              <p class="text-xs text-slate-500">
+                Concentration des signalements et avancement des résolutions
+              </p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-sky-50 text-brand text-xs font-bold">
+            <span
+              class="px-3 py-1 rounded-full bg-gradient-to-r from-sky-50 to-amber-50/60 text-[#0c4a6e] text-xs font-bold border border-sky-100 shadow-xs"
+            >
               {{ kpis().total }} incident(s)
             </span>
           </div>
 
           @if (districtStats().length === 0) {
-            <p class="text-xs text-slate-500 py-6 text-center">Aucune donnée géographique disponible pour ce service.</p>
+            <p class="text-xs text-slate-500 py-6 text-center">
+              Aucune donnée géographique disponible pour ce service.
+            </p>
           } @else {
             <div class="space-y-3.5 pt-2">
               @for (d of districtStats(); track d.name) {
                 <div class="space-y-1">
                   <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-brand">{{ d.name }}</span>
+                    <span class="font-bold text-[#0c4a6e]">{{ d.name }}</span>
                     <div class="flex items-center gap-3 text-[11px]">
                       @if (d.urgent > 0) {
                         <span class="text-red-600 font-semibold">{{ d.urgent }} urgent(s)</span>
                       }
-                      <span class="text-emerald-700 font-semibold">{{ d.resolved }}/{{ d.total }} résolus</span>
+                      <span class="text-emerald-700 font-semibold"
+                        >{{ d.resolved }}/{{ d.total }} résolus</span
+                      >
                       <span class="font-bold text-slate-700">{{ d.percent }}%</span>
                     </div>
                   </div>
                   <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
                     <div
-                      class="h-full rounded-full bg-brand transition-all duration-500"
+                      class="bar-anim h-full rounded-full bg-gradient-to-r from-[#0c4a6e] via-[#155e75] to-[#15803d] transition-all duration-500"
                       [style.width.%]="d.percent"
                     ></div>
                   </div>
@@ -397,29 +794,48 @@
           }
         </div>
 
-        <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between space-y-4">
+        <div
+          class="bg-white/90 backdrop-blur rounded-2xl p-6 border border-slate-100 shadow-[0_10px_30px_-18px_rgba(12,74,110,.3)] flex flex-col justify-between space-y-4"
+        >
           <div class="space-y-2">
-            <h2 class="font-heading text-base font-bold text-brand">Performance & SLA</h2>
+            <h2 class="font-heading text-base font-bold fes-text-gradient">Performance & SLA</h2>
             <p class="text-xs text-slate-500">Indicateurs opérationnels du service</p>
           </div>
 
           <div class="space-y-3">
-            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+            <div
+              class="lift p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/80 to-emerald-50/40 border border-emerald-100"
+            >
               <div class="text-[11px] text-emerald-800 font-semibold">Taux de résolution</div>
-              <div class="font-heading text-2xl font-bold text-emerald-700 mt-0.5">{{ kpis().resolutionRate }}%</div>
+              <div class="font-heading text-2xl font-bold text-emerald-700 mt-0.5">
+                {{ kpis().resolutionRate }}%
+              </div>
             </div>
-            <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100">
-              <div class="text-[11px] text-brand font-semibold">Délai moyen de résolution (MTTR)</div>
-              <div class="font-heading text-2xl font-bold text-brand mt-0.5">{{ kpis().mttr }}</div>
+            <div
+              class="lift p-3.5 rounded-2xl bg-gradient-to-br from-sky-50/80 to-amber-50/30 border border-sky-100"
+            >
+              <div class="text-[11px] text-[#0c4a6e] font-semibold">
+                Délai moyen de résolution (MTTR)
+              </div>
+              <div class="font-heading text-2xl font-bold text-[#0c4a6e] mt-0.5">
+                {{ kpis().mttr }}
+              </div>
             </div>
-            <div class="p-3.5 rounded-2xl bg-red-50/70 border border-red-100">
-              <div class="text-[11px] text-red-700 font-semibold">Dossiers critiques / SLA &gt; 48h</div>
-              <div class="font-heading text-2xl font-bold text-red-600 mt-0.5">{{ kpis().urgent }}</div>
+            <div
+              class="lift p-3.5 rounded-2xl bg-gradient-to-br from-red-50/80 to-red-50/40 border border-red-100"
+            >
+              <div class="text-[11px] text-red-700 font-semibold">
+                Dossiers critiques / SLA &gt; 48h
+              </div>
+              <div class="font-heading text-2xl font-bold text-red-600 mt-0.5">
+                {{ kpis().urgent }}
+              </div>
             </div>
           </div>
 
           <p class="text-[11px] text-slate-400">
-            Les scores de gravité visuelle seront enrichis automatiquement par le module Computer Vision.
+            Les scores de gravité visuelle seront enrichis automatiquement par le module Computer
+            Vision.
           </p>
         </div>
       </div>
@@ -427,17 +843,31 @@
 
     <!-- VUE CARTE MAPLIBRE DÉDIÉE AU SERVICE -->
     @if (chefServiceKey() !== 'PROPOSALS' && viewMode() === 'MAP') {
-      <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm relative chef-card-anim">
+      <div
+        class="bg-white/90 backdrop-blur rounded-2xl p-3 border border-slate-100 shadow-[0_10px_30px_-18px_rgba(12,74,110,.3)] relative chef-card-anim"
+      >
         <div
           id="chef-maplibre-container"
-          class="w-full h-[460px] rounded-xl overflow-hidden bg-[#e5e9ec]"
+          class="w-full h-[460px] rounded-xl overflow-hidden bg-[#e5e9ec] shadow-inner"
         ></div>
-        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
+        <div
+          class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1"
+        >
           <div class="flex flex-wrap items-center gap-4">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Critique / SLA</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> En attente</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> En cours</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Résolu</span>
+            <span class="flex items-center gap-1.5"
+              ><span class="w-2.5 h-2.5 rounded-full bg-red-600 shadow-sm"></span> Critique /
+              SLA</span
+            >
+            <span class="flex items-center gap-1.5"
+              ><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm"></span> En
+              attente</span
+            >
+            <span class="flex items-center gap-1.5"
+              ><span class="w-2.5 h-2.5 rounded-full bg-sky-600 shadow-sm"></span> En cours</span
+            >
+            <span class="flex items-center gap-1.5"
+              ><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shadow-sm"></span> Résolu</span
+            >
           </div>
           <span class="text-[11px] text-slate-400">
             Cliquez sur un marqueur pour ouvrir les détails, l'historique et le traitement terrain
@@ -449,12 +879,16 @@
     <!-- GRILLE DES SIGNALEMENTS -->
     @if (chefServiceKey() !== 'PROPOSALS' && viewMode() === 'GRID') {
       @if (loading()) {
-        <div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-100">
-          Chargement des signalements...
+        <div
+          class="anim-pop bg-white/90 backdrop-blur rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-100"
+        >
+          <span class="inline-block animate-spin mr-2">↻</span> Chargement des signalements...
         </div>
       } @else if (filteredIncidents().length === 0) {
-        <div class="bg-white rounded-2xl border border-dashed border-slate-200 p-10 text-center space-y-1.5 shadow-sm">
-          <p class="text-sm font-bold text-brand">Aucun signalement dans cette boîte</p>
+        <div
+          class="anim-pop bg-white/90 backdrop-blur rounded-2xl border-2 border-dashed border-slate-200 p-10 text-center space-y-1.5 shadow-sm"
+        >
+          <p class="text-sm font-bold fes-text-gradient">Aucun signalement dans cette boîte</p>
           <p class="text-xs text-slate-500">Les signalements correspondants apparaîtront ici.</p>
         </div>
       } @else {
@@ -462,17 +896,19 @@
           @for (inc of filteredIncidents(); track inc.id) {
             <div
               (click)="openIncidentDetails(inc)"
-              [class]="inc.urgencyLevel === 'CRITIQUE'
-                ? 'border-red-300 ring-1 ring-red-100'
-                : 'border-slate-100 hover:border-brand/40'"
-              class="bg-white rounded-2xl overflow-hidden border shadow-sm hover:shadow-md transition-all duration-200 flex flex-col cursor-pointer chef-card-anim group"
+              [class]="
+                inc.urgencyLevel === 'CRITIQUE'
+                  ? 'border-red-300 ring-1 ring-red-100'
+                  : 'border-slate-100 hover:border-[#0c4a6e]/40'
+              "
+              class="lift anim-pop bg-white/90 backdrop-blur rounded-2xl overflow-hidden border shadow-sm hover:shadow-xl flex flex-col cursor-pointer chef-card-anim group"
             >
               <div class="relative h-40 w-full overflow-hidden">
                 <img
                   [src]="inc.photoUrl || fallbackPhoto"
                   [alt]="inc.title"
                   (error)="onPhotoError($event)"
-                  class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
                   <span
@@ -482,12 +918,16 @@
                     {{ statusLabel(inc.status) }}
                   </span>
                   @if (inc.urgencyLevel === 'CRITIQUE') {
-                    <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase shadow-sm animate-pulse">
+                    <span
+                      class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-red-600 to-red-500 text-white text-[10px] font-bold uppercase shadow-md animate-pulse"
+                    >
                       ● Urgence
                     </span>
                   }
                 </div>
-                <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-white/95 text-brand text-[10px] font-bold shadow-sm">
+                <span
+                  class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-white/95 text-[#0c4a6e] text-[10px] font-bold shadow-sm"
+                >
                   ▲ {{ inc.upvotes }}
                 </span>
               </div>
@@ -495,12 +935,16 @@
               <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                 <div>
                   <div class="flex items-center justify-between text-[11px] mb-1">
-                    <span class="px-2 py-0.5 rounded-full bg-sky-50 text-brand font-semibold">
+                    <span
+                      class="px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-50 to-amber-50/60 text-[#0c4a6e] font-semibold border border-sky-100"
+                    >
                       {{ categoryLabel(inc.category) }}
                     </span>
                     <span class="text-slate-400">{{ inc.dateLabel }}</span>
                   </div>
-                  <h3 class="font-heading font-bold text-sm text-brand group-hover:text-accent transition-colors mb-1">
+                  <h3
+                    class="font-heading font-bold text-sm text-[#0c4a6e] group-hover:text-amber-700 transition-colors mb-1"
+                  >
                     {{ inc.title }}
                   </h3>
                   <p class="text-xs text-slate-500 line-clamp-2">{{ inc.description }}</p>
@@ -516,12 +960,16 @@
                         </span>
                       }
                       @if (inc.priorityScore !== null && inc.priorityScore !== undefined) {
-                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold"
+                        >
                           Score : {{ inc.priorityScore }}
                         </span>
                       }
                       @if (inc.duplicateCount && inc.duplicateCount > 1) {
-                        <span class="px-2 py-0.5 rounded-full bg-sky-50 text-brand font-semibold">
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-50 to-amber-50/60 text-[#0c4a6e] font-semibold border border-sky-100"
+                        >
                           ×{{ inc.duplicateCount }} signalements
                         </span>
                       }
@@ -530,28 +978,28 @@
 
                   @if (inc.aiReason) {
                     <p class="mt-1.5 text-[10px] text-slate-500 line-clamp-2">
-                      🤖 {{ inc.aiReason }}
+                       {{ inc.aiReason }}
                     </p>
                   }
 
                   @if (inc.urgencyReason) {
-                    <div class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 text-red-700 text-[10px] font-semibold">
+                    <div
+                      class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 text-red-700 text-[10px] font-semibold border border-red-100"
+                    >
                       ⚠ {{ inc.urgencyReason }}
                     </div>
                   }
                 </div>
 
                 <div class="space-y-2.5 pt-2.5 border-t border-slate-100">
-                  <div class="text-[11px] text-slate-500 truncate">
-                    📍 {{ inc.address }}
-                  </div>
+                  <div class="text-[11px] text-slate-500 truncate"> {{ inc.address }}</div>
 
                   @if (queueTab() === 'SPAM') {
                     <div (click)="$event.stopPropagation()" class="flex gap-1.5 pt-1">
                       <button
                         type="button"
                         (click)="deleteIncident(inc.id, $event)"
-                        class="w-full py-1.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold transition-all cursor-pointer"
+                        class="btn-shine w-full py-1.5 px-3 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white text-[11px] font-semibold transition-all cursor-pointer"
                       >
                         Supprimer le spam
                       </button>
@@ -561,7 +1009,7 @@
                       <button
                         type="button"
                         (click)="approveForTreatment(inc.id, $event)"
-                        class="flex-1 py-1.5 px-2.5 rounded-xl bg-brand hover:bg-sky-900 text-white text-[11px] font-semibold transition-all cursor-pointer"
+                        class="btn-shine flex-1 py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#155e75] hover:opacity-90 text-white text-[11px] font-semibold transition-all cursor-pointer"
                       >
                         Traiter
                       </button>
@@ -575,10 +1023,12 @@
                     </div>
                   } @else {
                     @if (inc.status === 'EN_COURS' || inc.status === 'RESOLU') {
-                      <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 space-y-1.5 text-[11px]">
+                      <div
+                        class="bg-gradient-to-br from-slate-50/95 to-sky-50/30 rounded-xl p-2.5 border border-slate-200/70 space-y-1.5 text-[11px]"
+                      >
                         @if (inc.assignedTeamLabel) {
                           <div class="font-semibold text-sky-800">
-                            👷 {{ inc.assignedTeamLabel }}
+                             {{ inc.assignedTeamLabel }}
                           </div>
                         }
                         @if (inc.assignedAtLabel) {
@@ -596,7 +1046,7 @@
                           <button
                             type="button"
                             (click)="openIncidentDetails(inc, $event, true)"
-                            class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-brand border border-slate-200 text-[10px] font-semibold transition-all cursor-pointer"
+                            class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-[#0c4a6e] border border-slate-200 text-[10px] font-semibold transition-all cursor-pointer"
                           >
                             Voir traitement
                           </button>
@@ -605,7 +1055,7 @@
                             <button
                               type="button"
                               (click)="validateAndResolve(inc.id, $event)"
-                              class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold transition-all cursor-pointer"
+                              class="btn-shine px-2.5 py-1 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white text-[10px] font-semibold transition-all cursor-pointer"
                             >
                               Valider résolution
                             </button>
@@ -617,7 +1067,7 @@
                         <select
                           [(ngModel)]="selectedTeams[inc.id]"
                           [attr.aria-label]="'Équipe pour ' + inc.title"
-                          class="flex-1 min-w-0 px-2 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-700 focus:border-brand focus:outline-none"
+                          class="fes-input flex-1 min-w-0 px-2 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-700 focus:border-[#0c4a6e] focus:outline-none"
                         >
                           @for (team of availableTeams(); track team.id) {
                             <option [value]="team.id">{{ team.label }}</option>
@@ -626,7 +1076,7 @@
                         <button
                           type="button"
                           (click)="assignTeam(inc.id, $event)"
-                          class="px-3 py-1.5 rounded-xl bg-brand hover:bg-sky-900 text-white text-[11px] font-semibold transition-all cursor-pointer shrink-0"
+                          class="btn-shine px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#155e75] hover:opacity-90 text-white text-[11px] font-semibold transition-all cursor-pointer shrink-0"
                         >
                           Affecter
                         </button>
@@ -644,12 +1094,18 @@
     <!-- VUE PROPOSITIONS CITOYENNES (3 BOÎTES : À CLASSER, À VÉRIFIER, SPAM) -->
     @if (chefServiceKey() === 'PROPOSALS') {
       <div class="space-y-5 chef-card-anim">
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+        <div
+          class="fes-glass p-2 rounded-2xl border border-slate-200/70 shadow-[0_8px_20px_-12px_rgba(12,74,110,.3)] flex flex-wrap items-center justify-between gap-2"
+        >
           <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
               (click)="proposalQueueTab.set('ELIGIBLE')"
-              [class]="proposalQueueTab() === 'ELIGIBLE' ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-50'"
+              [class]="
+                proposalQueueTab() === 'ELIGIBLE'
+                  ? 'bg-gradient-to-r from-[#0c4a6e] to-[#155e75] text-white shadow-md'
+                  : 'text-slate-600 hover:bg-slate-50'
+              "
               class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
             >
               À classer ({{ eligibleProposals().length }})
@@ -658,7 +1114,11 @@
             <button
               type="button"
               (click)="proposalQueueTab.set('NEEDS_REVIEW')"
-              [class]="proposalQueueTab() === 'NEEDS_REVIEW' ? 'bg-amber-500 text-white' : 'text-amber-800 bg-amber-50/70 hover:bg-amber-100'"
+              [class]="
+                proposalQueueTab() === 'NEEDS_REVIEW'
+                  ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-white shadow-md'
+                  : 'text-amber-800 bg-amber-50/70 hover:bg-amber-100'
+              "
               class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
             >
               À vérifier ({{ reviewProposals().length }})
@@ -667,7 +1127,11 @@
             <button
               type="button"
               (click)="proposalQueueTab.set('SPAM')"
-              [class]="proposalQueueTab() === 'SPAM' ? 'bg-red-600 text-white' : 'text-red-700 bg-red-50/70 hover:bg-red-100'"
+              [class]="
+                proposalQueueTab() === 'SPAM'
+                  ? 'bg-gradient-to-r from-red-600 to-red-500 text-white shadow-md'
+                  : 'text-red-700 bg-red-50/70 hover:bg-red-100'
+              "
               class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
             >
               Boîte Spam ({{ spamProposals().length }})
@@ -680,30 +1144,41 @@
         </div>
 
         @if (loading()) {
-          <div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-100">
-            Évaluation des propositions en cours...
+          <div
+            class="anim-pop bg-white/90 backdrop-blur rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-100"
+          >
+            <span class="inline-block animate-spin mr-2">↻</span> Évaluation des propositions en
+            cours...
           </div>
         } @else if (filteredProposals().length === 0) {
-          <div class="bg-white rounded-2xl border border-dashed border-slate-200 p-10 text-center space-y-1.5 shadow-sm">
-            <p class="text-sm font-bold text-brand">Aucune proposition dans cette boîte</p>
-            <p class="text-xs text-slate-500">Les propositions évaluées par l'IA apparaîtront ici.</p>
+          <div
+            class="anim-pop bg-white/90 backdrop-blur rounded-2xl border-2 border-dashed border-slate-200 p-10 text-center space-y-1.5 shadow-sm"
+          >
+            <p class="text-sm font-bold fes-text-gradient">Aucune proposition dans cette boîte</p>
+            <p class="text-xs text-slate-500">
+              Les propositions évaluées par l'IA apparaîtront ici.
+            </p>
           </div>
         } @else {
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             @for (prop of filteredProposals(); track prop.id) {
               <div
                 (click)="openProposalDetails(prop)"
-                class="bg-white rounded-2xl p-5 border border-slate-100 hover:border-brand/40 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 cursor-pointer"
+                class="lift anim-pop bg-white/90 backdrop-blur rounded-2xl p-5 border border-slate-100 hover:border-[#0c4a6e]/40 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between gap-4 cursor-pointer"
               >
                 <div class="space-y-2.5">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
                       @if (prop.rank) {
-                        <span class="px-2.5 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold">
+                        <span
+                          class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#0c4a6e] to-[#15803d] text-white text-[10px] font-bold shadow-sm"
+                        >
                           #{{ prop.rank }}
                         </span>
                       }
-                      <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-brand text-[10px] font-bold">
+                      <span
+                        class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-sky-50 to-amber-50/60 text-[#0c4a6e] text-[10px] font-bold border border-sky-100"
+                      >
                         {{ themeLabel(prop.theme) }}
                       </span>
                       <span
@@ -713,8 +1188,10 @@
                         {{ proposalStatusLabel(prop.status) }}
                       </span>
                       @if (isProposalDecisionLocked(prop)) {
-                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">
-                          🔒 Verrouillée
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold"
+                        >
+                           Verrouillée
                         </span>
                       }
                       @if (getProposalCompliance(prop); as comp) {
@@ -726,30 +1203,36 @@
                         </span>
                       }
                       @if (prop.humanOverride) {
-                        <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-[10px] font-bold">
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-[10px] font-bold"
+                        >
                           Override
                         </span>
                       }
                       @if (prop.matchedHolidayName || prop.targetHolidayId) {
-                        <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">
+                        <span
+                          class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-50 to-amber-100/60 text-amber-800 border border-amber-200 text-[10px] font-semibold"
+                        >
                           {{ prop.matchedHolidayName || formatHolidayLabel(prop.targetHolidayId) }}
                         </span>
                       }
                       @if (prop.similarProposals && prop.similarProposals.length > 0) {
-                        <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold">
+                        <span
+                          class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold"
+                        >
                           {{ prop.similarProposals.length }} similaire(s)
                         </span>
                       }
                     </div>
 
                     @if (getEffectiveProposalScore(prop) !== null) {
-                      <span class="text-xs font-bold text-brand shrink-0">
+                      <span class="text-xs font-bold fes-text-gradient shrink-0">
                         {{ getEffectiveProposalScore(prop) }}/100
                       </span>
                     }
                   </div>
 
-                  <h3 class="font-heading font-bold text-sm text-brand">
+                  <h3 class="font-heading font-bold text-sm text-[#0c4a6e]">
                     {{ prop.title }}
                   </h3>
                   <p class="text-xs text-slate-500 line-clamp-2">
@@ -757,29 +1240,36 @@
                   </p>
 
                   <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
-                    <span>📍 {{ prop.address }}</span>
+                    <span> {{ prop.address }}</span>
                     <span>▲ {{ prop.votes }} vote(s)</span>
                     @if (prop.estimatedCostMad) {
-                      <span>💰 {{ prop.estimatedCostMad | number:'1.0-0' }} MAD</span>
+                      <span> {{ prop.estimatedCostMad | number: '1.0-0' }} MAD</span>
                     }
                   </div>
 
                   @if (prop.spamReason) {
-                    <p class="text-[11px] text-red-700 bg-red-50 border border-red-100 rounded-xl p-2">
+                    <p
+                      class="text-[11px] text-red-700 bg-red-50 border border-red-100 rounded-xl p-2"
+                    >
                       Spam : {{ prop.spamReason }}
                     </p>
                   } @else if (prop.ragReason) {
-                    <p class="text-[11px] text-slate-600 bg-slate-50 rounded-xl p-2 line-clamp-2">
-                      🤖 {{ prop.ragReason }}
+                    <p
+                      class="text-[11px] text-slate-600 bg-gradient-to-br from-slate-50/95 to-sky-50/30 rounded-xl p-2 line-clamp-2"
+                    >
+                       {{ prop.ragReason }}
                     </p>
                   }
                 </div>
 
-                <div (click)="$event.stopPropagation()" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div
+                  (click)="$event.stopPropagation()"
+                  class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2"
+                >
                   <button
                     type="button"
                     (click)="openProposalDetails(prop)"
-                    class="px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    class="px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 hover:border-[#0c4a6e]/40 cursor-pointer transition-all"
                   >
                     Détails RAG
                   </button>
@@ -789,7 +1279,7 @@
                       <button
                         type="button"
                         (click)="moveProposalToQueue(prop.id, 'ELIGIBLE', $event)"
-                        class="px-3 py-1.5 rounded-xl bg-brand hover:bg-sky-900 text-white text-[11px] font-semibold cursor-pointer"
+                        class="btn-shine px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#155e75] hover:opacity-90 text-white text-[11px] font-semibold cursor-pointer"
                       >
                         Valider
                       </button>
@@ -798,7 +1288,7 @@
                         type="button"
                         (click)="changeProposalStatus(prop.id, 'APPROUVEE', $event)"
                         [disabled]="isDecisionButtonDisabled(prop, 'APPROUVEE')"
-                        class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-semibold cursor-pointer transition-all"
+                        class="btn-shine px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-semibold cursor-pointer transition-all"
                       >
                         Approuver
                       </button>
@@ -806,7 +1296,7 @@
                         type="button"
                         (click)="changeProposalStatus(prop.id, 'PLANIFIEE', $event)"
                         [disabled]="isDecisionButtonDisabled(prop, 'PLANIFIEE')"
-                        class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-semibold cursor-pointer transition-all"
+                        class="btn-shine px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-700 hover:to-sky-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-semibold cursor-pointer transition-all"
                       >
                         Planifier
                       </button>
@@ -834,7 +1324,7 @@
                     <button
                       type="button"
                       (click)="deleteProposal(prop.id, $event)"
-                      class="px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold cursor-pointer"
+                      class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white text-[11px] font-semibold cursor-pointer transition-all"
                     >
                       Supprimer
                     </button>
@@ -846,7 +1336,6 @@
         }
       </div>
     }
-
   </div>
 </main>
 
@@ -854,11 +1343,11 @@
 @if (selectedIncident(); as inc) {
   <div
     (click)="closeDetails()"
-    class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+    class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
   >
     <div
       (click)="$event.stopPropagation()"
-      class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 p-6 space-y-5 chef-card-anim"
+      class="modal-anim bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto fes-scroll shadow-2xl border border-slate-100 p-6 space-y-5"
     >
       <div class="flex items-start justify-between gap-4">
         <div class="space-y-1">
@@ -870,18 +1359,20 @@
               {{ statusLabel(inc.status) }}
             </span>
             @if (inc.urgencyLevel === 'CRITIQUE') {
-              <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase">
+              <span
+                class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-red-600 to-red-500 text-white text-[10px] font-bold uppercase shadow-sm"
+              >
                 ● Urgence
               </span>
             }
             <span class="text-[11px] text-slate-400">{{ inc.dateLabel }}</span>
           </div>
-          <h2 class="font-heading text-lg font-bold text-brand">{{ inc.title }}</h2>
+          <h2 class="font-heading text-lg font-bold fes-text-gradient">{{ inc.title }}</h2>
         </div>
         <button
           type="button"
           (click)="closeDetails()"
-          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm font-bold cursor-pointer"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 flex items-center justify-center text-sm font-bold cursor-pointer transition-all hover:rotate-90 duration-300"
         >
           ✕
         </button>
@@ -891,15 +1382,17 @@
         [src]="inc.photoUrl || fallbackPhoto"
         [alt]="inc.title"
         (error)="onPhotoError($event)"
-        class="w-full h-52 object-cover rounded-2xl border border-slate-100"
+        class="w-full h-52 object-cover rounded-2xl border border-slate-100 shadow-sm"
       />
 
       <p class="text-xs text-slate-600 leading-relaxed">{{ inc.description }}</p>
 
       @if (inc.aiStatus || inc.priorityScore !== null || inc.aiReason) {
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+        <div
+          class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-50/95 to-sky-50/30 border border-slate-200/80 space-y-2 text-xs"
+        >
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-brand">Analyse IA & Priorisation</span>
+            <span class="font-bold text-[#0c4a6e]">Analyse IA & Priorisation</span>
             <div class="flex flex-wrap items-center gap-1.5">
               @if (inc.aiStatus) {
                 <span
@@ -910,68 +1403,87 @@
                 </span>
               }
               @if (inc.priorityScore !== null && inc.priorityScore !== undefined) {
-                <span class="px-2.5 py-0.5 rounded-full bg-white text-brand border border-slate-200 text-[10px] font-bold">
+                <span
+                  class="px-2.5 py-0.5 rounded-full bg-white text-[#0c4a6e] border border-slate-200 text-[10px] font-bold"
+                >
                   Score : {{ inc.priorityScore }}
                 </span>
               }
               @if (inc.duplicateCount && inc.duplicateCount > 1) {
-                <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-brand text-[10px] font-semibold">
+                <span
+                  class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-sky-50 to-amber-50/60 text-[#0c4a6e] text-[10px] font-semibold border border-sky-100"
+                >
                   ×{{ inc.duplicateCount }} signalements regroupés
                 </span>
               }
             </div>
           </div>
           @if (inc.aiReason) {
-            <p class="text-[11px] text-slate-600">🤖 {{ inc.aiReason }}</p>
+            <p class="text-[11px] text-slate-600"> {{ inc.aiReason }}</p>
           }
         </div>
       }
 
-      <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100 flex items-center justify-between gap-3">
+      <div
+        class="p-3.5 rounded-2xl bg-gradient-to-br from-sky-50/80 to-amber-50/40 border border-sky-100 flex items-center justify-between gap-3"
+      >
         <div class="text-xs">
-          <div class="font-bold text-brand">📍 {{ inc.address }}</div>
+          <div class="font-bold text-[#0c4a6e]"> {{ inc.address }}</div>
           <div class="text-[11px] text-slate-500 mt-0.5">
-            Quartier : <strong>{{ detectFesDistrict(inc.address) }}</strong> · ▲ {{ inc.upvotes }} soutien(s)
+            Quartier : <strong>{{ detectFesDistrict(inc.address) }}</strong> · ▲
+            {{ inc.upvotes }} soutien(s)
           </div>
         </div>
         <a
           [href]="getGoogleMapsUrl(inc.latitude, inc.longitude)"
           target="_blank"
           rel="noopener"
-          class="px-3 py-1.5 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-sky-900 transition-all shrink-0"
+          class="btn-shine px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#155e75] hover:opacity-90 text-white text-xs font-semibold transition-all shrink-0"
         >
           Google Maps ↗
         </a>
       </div>
 
-      @if (inc.assignedTeamLabel || inc.assignedAtLabel || inc.resolvedAtLabel || inc.resolutionNote || inc.resolutionPhotoUrl) {
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+      @if (
+        inc.assignedTeamLabel ||
+        inc.assignedAtLabel ||
+        inc.resolvedAtLabel ||
+        inc.resolutionNote ||
+        inc.resolutionPhotoUrl
+      ) {
+        <div
+          class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-50/95 to-sky-50/20 border border-slate-200/80 space-y-2 text-xs"
+        >
           <div class="flex items-center justify-between">
-            <span class="font-bold text-brand">Suivi d'intervention & Traitement terrain</span>
+            <span class="font-bold text-[#0c4a6e]">Suivi d'intervention & Traitement terrain</span>
             <button
               type="button"
               (click)="toggleTreatmentPanel()"
-              class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-brand border border-slate-200 text-[11px] font-semibold cursor-pointer"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-[#0c4a6e] border border-slate-200 text-[11px] font-semibold cursor-pointer transition-all"
             >
               {{ showTreatmentPanel() ? 'Masquer traitement' : 'Voir traitement' }}
             </button>
           </div>
 
           @if (inc.assignedTeamLabel) {
-            <div class="text-slate-700">👷 Équipe : <strong>{{ inc.assignedTeamLabel }}</strong></div>
+            <div class="text-slate-700">
+               Équipe : <strong>{{ inc.assignedTeamLabel }}</strong>
+            </div>
           }
           @if (inc.assignedAtLabel) {
-            <div class="text-slate-500">🕒 Affecté le : {{ inc.assignedAtLabel }}</div>
+            <div class="text-slate-500"> Affecté le : {{ inc.assignedAtLabel }}</div>
           }
           @if (inc.resolvedAtLabel) {
-            <div class="text-emerald-700 font-semibold">✅ Résolu le : {{ inc.resolvedAtLabel }}</div>
+            <div class="text-emerald-700 font-semibold">
+               Résolu le : {{ inc.resolvedAtLabel }}
+            </div>
           }
 
           @if (showTreatmentPanel()) {
             <div class="pt-2 border-t border-slate-200/70 space-y-2">
               @if (inc.resolutionNote) {
                 <p class="text-slate-700 bg-white p-2.5 rounded-xl border border-slate-100">
-                  📝 {{ inc.resolutionNote }}
+                   {{ inc.resolutionNote }}
                 </p>
               }
               @if (inc.resolutionPhotoUrl) {
@@ -979,11 +1491,13 @@
                   [src]="inc.resolutionPhotoUrl"
                   alt="Preuve d'intervention"
                   (error)="onPhotoError($event)"
-                  class="w-full h-40 object-cover rounded-xl border border-slate-200"
+                  class="w-full h-40 object-cover rounded-xl border border-slate-200 shadow-sm"
                 />
               }
               @if (!inc.resolutionNote && !inc.resolutionPhotoUrl) {
-                <p class="text-[11px] text-slate-400">Aucun rapport ou photo de clôture transmis par l'équipe.</p>
+                <p class="text-[11px] text-slate-400">
+                  Aucun rapport ou photo de clôture transmis par l'équipe.
+                </p>
               }
             </div>
           }
@@ -995,7 +1509,7 @@
           <button
             type="button"
             (click)="deleteIncident(inc.id, $event)"
-            class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer"
+            class="btn-shine px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white text-xs font-semibold cursor-pointer"
           >
             Supprimer le spam
           </button>
@@ -1003,14 +1517,14 @@
           <button
             type="button"
             (click)="approveForTreatment(inc.id, $event)"
-            class="px-4 py-2 rounded-xl bg-brand hover:bg-sky-900 text-white text-xs font-semibold cursor-pointer"
+            class="btn-shine px-4 py-2 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#155e75] hover:opacity-90 text-white text-xs font-semibold cursor-pointer"
           >
             Envoyer vers À traiter
           </button>
           <button
             type="button"
             (click)="deleteIncident(inc.id, $event)"
-            class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer"
+            class="btn-shine px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white text-xs font-semibold cursor-pointer"
           >
             Supprimer
           </button>
@@ -1019,14 +1533,14 @@
             <button
               type="button"
               (click)="validateAndResolve(inc.id, $event)"
-              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+              class="btn-shine px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white text-xs font-semibold cursor-pointer"
             >
               Valider résolution
             </button>
           } @else if (inc.status === 'EN_ATTENTE') {
             <select
               [(ngModel)]="selectedTeams[inc.id]"
-              class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700"
+              class="fes-input px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700"
             >
               @for (team of availableTeams(); track team.id) {
                 <option [value]="team.id">{{ team.label }}</option>
@@ -1035,7 +1549,7 @@
             <button
               type="button"
               (click)="assignTeam(inc.id, $event)"
-              class="px-4 py-2 rounded-xl bg-brand hover:bg-sky-900 text-white text-xs font-semibold cursor-pointer"
+              class="btn-shine px-4 py-2 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#155e75] hover:opacity-90 text-white text-xs font-semibold cursor-pointer"
             >
               Affecter l'équipe
             </button>
@@ -1050,21 +1564,25 @@
 @if (selectedProposal(); as prop) {
   <div
     (click)="closeDetails()"
-    class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+    class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
   >
     <div
       (click)="$event.stopPropagation()"
-      class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 p-6 space-y-5 chef-card-anim"
+      class="modal-anim bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto fes-scroll shadow-2xl border border-slate-100 p-6 space-y-5"
     >
       <div class="flex items-start justify-between gap-4">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
             @if (prop.rank) {
-              <span class="px-2.5 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold">
+              <span
+                class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#0c4a6e] to-[#15803d] text-white text-[10px] font-bold shadow-sm"
+              >
                 Rang #{{ prop.rank }}
               </span>
             }
-            <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-brand text-[10px] font-bold">
+            <span
+              class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-sky-50 to-amber-50/60 text-[#0c4a6e] text-[10px] font-bold border border-sky-100"
+            >
               {{ themeLabel(prop.theme) }}
             </span>
             <span
@@ -1074,22 +1592,28 @@
               {{ proposalStatusLabel(prop.status) }}
             </span>
             @if (isProposalDecisionLocked(prop)) {
-              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">
+              <span
+                class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold"
+              >
                 🔒 Décision verrouillée
               </span>
             }
             @if (prop.routingQueue) {
-              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
+              <span
+                class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold"
+              >
                 File : {{ prop.routingQueue }}
               </span>
             }
             @if (prop.humanOverride) {
-              <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-[10px] font-bold">
+              <span
+                class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-[10px] font-bold"
+              >
                 Override humain
               </span>
             }
           </div>
-          <h2 class="font-heading text-lg font-bold text-brand">{{ prop.title }}</h2>
+          <h2 class="font-heading text-lg font-bold fes-text-gradient">{{ prop.title }}</h2>
           <p class="text-[11px] text-slate-400">
             Par {{ prop.authorName }} · {{ prop.dateLabel }} · {{ prop.address }}
             @if (prop.modelVersion) {
@@ -1100,7 +1624,7 @@
         <button
           type="button"
           (click)="closeDetails()"
-          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm font-bold cursor-pointer"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 flex items-center justify-center text-sm font-bold cursor-pointer transition-all hover:rotate-90 duration-300"
         >
           ✕
         </button>
@@ -1108,10 +1632,16 @@
 
       <!-- Affichage séparé : Conformité vs Score -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+        <div
+          class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-50/95 to-slate-50/60 border border-slate-200/80 flex items-center justify-between gap-2"
+        >
           <div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Conformité réglementaire / RAG</div>
-            <div class="text-xs text-slate-600 mt-0.5">Éligibilité et adéquation au cadre municipal</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Conformité réglementaire / RAG
+            </div>
+            <div class="text-xs text-slate-600 mt-0.5">
+              Éligibilité et adéquation au cadre municipal
+            </div>
           </div>
           @if (getProposalCompliance(prop); as comp) {
             <span
@@ -1121,15 +1651,21 @@
               {{ getComplianceLabel(comp) }}
             </span>
           } @else {
-            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold shrink-0">
+            <span
+              class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold shrink-0"
+            >
               Non précisée
             </span>
           }
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100 flex items-center justify-between gap-2">
+        <div
+          class="p-3.5 rounded-2xl bg-gradient-to-br from-sky-50/80 to-amber-50/40 border border-sky-100 flex items-center justify-between gap-2"
+        >
           <div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-brand">Score de priorisation</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#0c4a6e]">
+              Score de priorisation
+            </div>
             <div class="text-[11px] text-slate-500 mt-0.5">
               @if (prop.manualScore !== null && prop.manualScore !== undefined) {
                 Score manuel : <strong>{{ prop.manualScore }}/100</strong>
@@ -1143,8 +1679,12 @@
               }
             </div>
           </div>
-          <div class="font-heading text-xl font-bold text-brand shrink-0">
-            {{ getEffectiveProposalScore(prop) !== null ? getEffectiveProposalScore(prop) + '/100' : '—' }}
+          <div class="font-heading text-xl font-bold fes-text-gradient shrink-0">
+            {{
+              getEffectiveProposalScore(prop) !== null
+                ? getEffectiveProposalScore(prop) + '/100'
+                : '—'
+            }}
           </div>
         </div>
       </div>
@@ -1152,25 +1692,42 @@
       <p class="text-xs text-slate-600 leading-relaxed">{{ prop.description }}</p>
 
       <!-- Métadonnées enrichies (Budget, Public cible, Effectif, Logistique) -->
-      @if (prop.estimatedCostMad || prop.targetAudience || prop.estimatedParticipants || (prop.logisticsNeeds && prop.logisticsNeeds.length)) {
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-wrap gap-3 text-xs text-slate-700">
+      @if (
+        prop.estimatedCostMad ||
+        prop.targetAudience ||
+        prop.estimatedParticipants ||
+        (prop.logisticsNeeds && prop.logisticsNeeds.length)
+      ) {
+        <div
+          class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-50/95 to-amber-50/20 border border-slate-200/70 flex flex-wrap gap-3 text-xs text-slate-700"
+        >
           @if (prop.estimatedCostMad) {
-            <span>💰 Budget : <strong>{{ prop.estimatedCostMad | number:'1.0-0' }} MAD</strong></span>
+            <span
+              > Budget : <strong>{{ prop.estimatedCostMad | number: '1.0-0' }} MAD</strong></span
+            >
           }
           @if (prop.targetAudience) {
-            <span>🎯 Public : <strong>{{ prop.targetAudience }}</strong></span>
+            <span
+              > Public : <strong>{{ prop.targetAudience }}</strong></span
+            >
           }
           @if (prop.estimatedParticipants) {
-            <span>👥 Effectif : <strong>{{ prop.estimatedParticipants }} pers.</strong></span>
+            <span
+              > Effectif : <strong>{{ prop.estimatedParticipants }} pers.</strong></span
+            >
           }
           @if (prop.logisticsNeeds && prop.logisticsNeeds.length) {
-            <span>🛠️ Logistique : <strong>{{ prop.logisticsNeeds.join(', ') }}</strong></span>
+            <span
+              > Logistique : <strong>{{ prop.logisticsNeeds.join(', ') }}</strong></span
+            >
           }
         </div>
       }
 
       @if (prop.humanOverrideReason) {
-        <div class="p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200 text-xs text-purple-950 space-y-1">
+        <div
+          class="p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200 text-xs text-purple-950 space-y-1"
+        >
           <div class="font-bold">Décision humaine enregistrée : {{ prop.humanOverrideReason }}</div>
           @if (prop.reviewedBy || prop.reviewedAt) {
             <div class="text-[11px] text-purple-700">
@@ -1190,7 +1747,9 @@
       }
 
       @if (prop.ragReason && !prop.spamReason) {
-        <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100 text-xs text-slate-700">
+        <div
+          class="p-3.5 rounded-2xl bg-gradient-to-br from-sky-50/80 to-amber-50/30 border border-sky-100 text-xs text-slate-700"
+        >
           <strong>Synthèse d'évaluation :</strong> {{ prop.ragReason }}
         </div>
       }
@@ -1198,36 +1757,63 @@
       <!-- Scores multi-critères -->
       @if (prop.scores; as sc) {
         <div class="space-y-2.5">
-          <h3 class="text-xs font-bold text-brand uppercase tracking-wider">Évaluation multi-critères</h3>
+          <h3 class="text-xs font-bold text-[#0c4a6e] uppercase tracking-wider">
+            Évaluation multi-critères
+          </h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-              <div class="flex justify-between"><span>Impact social</span><strong>{{ sc.socialImpact }}/100</strong></div>
+              <div class="flex justify-between">
+                <span>Impact social</span><strong>{{ sc.socialImpact }}/100</strong>
+              </div>
               <div class="h-2 rounded-full bg-slate-200 overflow-hidden">
-                <div class="h-full bg-sky-600" [style.width.%]="sc.socialImpact"></div>
+                <div
+                  class="bar-anim h-full bg-gradient-to-r from-sky-500 to-sky-400"
+                  [style.width.%]="sc.socialImpact"
+                ></div>
               </div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-              <div class="flex justify-between"><span>Pertinence (RAG / Fête)</span><strong>{{ sc.relevance }}/100</strong></div>
+              <div class="flex justify-between">
+                <span>Pertinence (RAG / Fête)</span><strong>{{ sc.relevance }}/100</strong>
+              </div>
               <div class="h-2 rounded-full bg-slate-200 overflow-hidden">
-                <div class="h-full bg-indigo-600" [style.width.%]="sc.relevance"></div>
+                <div
+                  class="bar-anim h-full bg-gradient-to-r from-indigo-500 to-indigo-400"
+                  [style.width.%]="sc.relevance"
+                ></div>
               </div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-              <div class="flex justify-between"><span>Faisabilité</span><strong>{{ sc.feasibility }}/100</strong></div>
+              <div class="flex justify-between">
+                <span>Faisabilité</span><strong>{{ sc.feasibility }}/100</strong>
+              </div>
               <div class="h-2 rounded-full bg-slate-200 overflow-hidden">
-                <div class="h-full bg-emerald-600" [style.width.%]="sc.feasibility"></div>
+                <div
+                  class="bar-anim h-full bg-gradient-to-r from-emerald-500 to-emerald-400"
+                  [style.width.%]="sc.feasibility"
+                ></div>
               </div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-              <div class="flex justify-between"><span>Cohérence budgétaire</span><strong>{{ sc.budget }}/100</strong></div>
+              <div class="flex justify-between">
+                <span>Cohérence budgétaire</span><strong>{{ sc.budget }}/100</strong>
+              </div>
               <div class="h-2 rounded-full bg-slate-200 overflow-hidden">
-                <div class="h-full bg-amber-500" [style.width.%]="sc.budget"></div>
+                <div
+                  class="bar-anim h-full bg-gradient-to-r from-amber-500 to-amber-400"
+                  [style.width.%]="sc.budget"
+                ></div>
               </div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1 sm:col-span-2">
-              <div class="flex justify-between"><span>Soutien citoyen</span><strong>{{ sc.citizenSupport }}/100</strong></div>
+              <div class="flex justify-between">
+                <span>Soutien citoyen</span><strong>{{ sc.citizenSupport }}/100</strong>
+              </div>
               <div class="h-2 rounded-full bg-slate-200 overflow-hidden">
-                <div class="h-full bg-purple-600" [style.width.%]="sc.citizenSupport"></div>
+                <div
+                  class="bar-anim h-full bg-gradient-to-r from-purple-500 to-purple-400"
+                  [style.width.%]="sc.citizenSupport"
+                ></div>
               </div>
             </div>
           </div>
@@ -1237,7 +1823,9 @@
       <!-- Forces, Risques, Infos manquantes -->
       @if (prop.strengths?.length || prop.risks?.length || prop.missingInformation?.length) {
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-1.5">
+          <div
+            class="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/80 to-emerald-50/40 border border-emerald-100 space-y-1.5"
+          >
             <div class="font-bold text-emerald-900">Points forts</div>
             @if (prop.strengths?.length) {
               <ul class="list-disc list-inside space-y-1 text-emerald-800">
@@ -1250,7 +1838,9 @@
             }
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-red-50/70 border border-red-100 space-y-1.5">
+          <div
+            class="p-3.5 rounded-2xl bg-gradient-to-br from-red-50/80 to-red-50/40 border border-red-100 space-y-1.5"
+          >
             <div class="font-bold text-red-900">Risques & contraintes</div>
             @if (prop.risks?.length) {
               <ul class="list-disc list-inside space-y-1 text-red-800">
@@ -1263,7 +1853,9 @@
             }
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100 space-y-1.5">
+          <div
+            class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/80 to-amber-50/40 border border-amber-100 space-y-1.5"
+          >
             <div class="font-bold text-amber-900">Infos manquantes</div>
             @if (prop.missingInformation?.length) {
               <ul class="list-disc list-inside space-y-1 text-amber-800">
@@ -1281,13 +1873,17 @@
       <!-- Propositions similaires -->
       @if (prop.similarProposals && prop.similarProposals.length > 0) {
         <div class="space-y-2 text-xs">
-          <h3 class="font-bold text-brand uppercase tracking-wider">Propositions similaires détectées</h3>
+          <h3 class="font-bold text-[#0c4a6e] uppercase tracking-wider">
+            Propositions similaires détectées
+          </h3>
           <div class="space-y-1.5">
             @for (sim of prop.similarProposals; track sim.id) {
-              <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 flex items-center justify-between gap-2">
+              <div
+                class="p-3 rounded-xl bg-gradient-to-r from-amber-50/80 to-amber-50/40 border border-amber-200 flex items-center justify-between gap-2"
+              >
                 <span class="font-semibold text-amber-950">#{{ sim.id }} — {{ sim.title }}</span>
                 <span class="text-[11px] font-bold text-amber-800 shrink-0">
-                  {{ (sim.similarityScore * 100) | number:'1.0-0' }}% similaire
+                  {{ sim.similarityScore * 100 | number: '1.0-0' }}% similaire
                 </span>
               </div>
             }
@@ -1298,21 +1894,31 @@
       <!-- Sources documentaires vérifiées & datées (RAG) -->
       @if (prop.evidence && prop.evidence.length > 0) {
         <div class="space-y-2 text-xs">
-          <h3 class="font-bold text-brand uppercase tracking-wider">Sources documentaires citées & datées (RAG)</h3>
+          <h3 class="font-bold text-[#0c4a6e] uppercase tracking-wider">
+            Sources documentaires citées & datées (RAG)
+          </h3>
           <div class="space-y-2">
             @for (doc of prop.evidence; track doc.documentId) {
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <div class="flex flex-wrap items-center justify-between gap-2 font-bold text-brand">
+              <div
+                class="p-3 rounded-xl bg-gradient-to-br from-slate-50/95 to-sky-50/20 border border-slate-200 space-y-1"
+              >
+                <div
+                  class="flex flex-wrap items-center justify-between gap-2 font-bold text-[#0c4a6e]"
+                >
                   <div class="flex flex-wrap items-center gap-2">
                     <span>[{{ doc.documentId }}] {{ doc.title }}</span>
                     @if (doc.date) {
-                      <span class="px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200 text-[10px] font-semibold">
-                        📅 {{ doc.date }}
+                      <span
+                        class="px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200 text-[10px] font-semibold"
+                      >
+                         {{ doc.date }}
                       </span>
                     }
                   </div>
                   @if (doc.isVerified) {
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">
+                    <span
+                      class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]"
+                    >
                       Vérifié
                     </span>
                   }
@@ -1325,9 +1931,13 @@
       }
 
       <!-- Formulaire d'Override Humain avec motif obligatoire -->
-      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+      <div
+        class="p-4 rounded-2xl bg-gradient-to-br from-slate-50/95 to-purple-50/20 border border-slate-200 space-y-3 text-xs"
+      >
         <div class="flex items-center justify-between">
-          <h3 class="font-bold text-brand uppercase tracking-wider">Override humain (décision & score)</h3>
+          <h3 class="font-bold text-[#0c4a6e] uppercase tracking-wider">
+            Override humain (décision & score)
+          </h3>
           <span class="text-[10px] font-semibold text-red-600">* Motif obligatoire</span>
         </div>
 
@@ -1335,32 +1945,46 @@
           <button
             type="button"
             (click)="overrideQueue.set('ELIGIBLE')"
-            [class]="overrideQueue() === 'ELIGIBLE' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200'"
+            [class]="
+              overrideQueue() === 'ELIGIBLE'
+                ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white border-emerald-500 shadow-md'
+                : 'bg-white text-slate-700 border-slate-200'
+            "
             class="py-1.5 px-2.5 rounded-xl border text-[11px] font-bold cursor-pointer transition-all"
           >
-            ✓ Éligible (À classer)
+             Éligible (À classer)
           </button>
           <button
             type="button"
             (click)="overrideQueue.set('NEEDS_REVIEW')"
-            [class]="overrideQueue() === 'NEEDS_REVIEW' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-800 border-amber-200'"
+            [class]="
+              overrideQueue() === 'NEEDS_REVIEW'
+                ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-white border-amber-400 shadow-md'
+                : 'bg-white text-amber-800 border-amber-200'
+            "
             class="py-1.5 px-2.5 rounded-xl border text-[11px] font-bold cursor-pointer transition-all"
           >
-            ? À vérifier
+             À vérifier
           </button>
           <button
             type="button"
             (click)="overrideQueue.set('SPAM')"
-            [class]="overrideQueue() === 'SPAM' ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-700 border-red-200'"
+            [class]="
+              overrideQueue() === 'SPAM'
+                ? 'bg-gradient-to-r from-red-600 to-red-500 text-white border-red-500 shadow-md'
+                : 'bg-white text-red-700 border-red-200'
+            "
             class="py-1.5 px-2.5 rounded-xl border text-[11px] font-bold cursor-pointer transition-all"
           >
-            ✕ Spam
+             Spam
           </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Score manuel (0–100)</label>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1"
+              >Score manuel (0–100)</label
+            >
             <input
               type="number"
               min="0"
@@ -1368,18 +1992,20 @@
               [ngModel]="overrideManualScore()"
               (ngModelChange)="overrideManualScore.set($event)"
               placeholder="Ex: 82"
-              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:border-brand focus:outline-none"
+              class="fes-input w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:border-[#0c4a6e] focus:outline-none"
             />
           </div>
 
           <div class="sm:col-span-2">
-            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Motif de l'override *</label>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1"
+              >Motif de l'override *</label
+            >
             <input
               type="text"
               [ngModel]="overrideReason()"
               (ngModelChange)="overrideReason.set($event)"
               placeholder="Ex: Validé suite à concertation avec le quartier et budget confirmé..."
-              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:border-brand focus:outline-none"
+              class="fes-input w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:border-[#0c4a6e] focus:outline-none"
             />
           </div>
         </div>
@@ -1389,7 +2015,7 @@
             type="button"
             (click)="submitHumanOverride(prop.id, $event)"
             [disabled]="!overrideReason().trim() || overrideSubmitting()"
-            class="px-4 py-2 rounded-xl bg-brand hover:bg-sky-900 disabled:opacity-40 text-white text-xs font-semibold cursor-pointer transition-all"
+            class="btn-shine px-4 py-2 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#155e75] hover:opacity-90 disabled:opacity-40 text-white text-xs font-semibold cursor-pointer transition-all"
           >
             {{ overrideSubmitting() ? 'Enregistrement...' : 'Appliquer l’override humain' }}
           </button>
@@ -1402,7 +2028,7 @@
             <button
               type="button"
               (click)="moveProposalToQueue(prop.id, 'ELIGIBLE', $event)"
-              class="px-3.5 py-2 rounded-xl bg-brand hover:bg-sky-900 text-white text-xs font-semibold cursor-pointer"
+              class="btn-shine px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0c4a6e] to-[#155e75] hover:opacity-90 text-white text-xs font-semibold cursor-pointer"
             >
               Valider vers À classer
             </button>
@@ -1420,7 +2046,7 @@
           <button
             type="button"
             (click)="deleteProposal(prop.id, $event)"
-            class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer"
+            class="btn-shine px-3.5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white text-xs font-semibold cursor-pointer"
           >
             Supprimer
           </button>
@@ -1439,7 +2065,7 @@
             type="button"
             (click)="changeProposalStatus(prop.id, 'PLANIFIEE', $event)"
             [disabled]="isDecisionButtonDisabled(prop, 'PLANIFIEE')"
-            class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer transition-all"
+            class="btn-shine px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-700 hover:to-sky-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer transition-all"
           >
             Marquer Planifiée
           </button>
@@ -1447,7 +2073,7 @@
             type="button"
             (click)="changeProposalStatus(prop.id, 'APPROUVEE', $event)"
             [disabled]="isDecisionButtonDisabled(prop, 'APPROUVEE')"
-            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer transition-all"
+            class="btn-shine px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer transition-all"
           >
             Approuver
           </button>
